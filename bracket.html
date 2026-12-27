@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Tournament Brackets — ChessHub Pakistan</title>
+  <meta name="description" content="Create a knockout chess tournament, draw the bracket automatically, enter results and share a live bracket with your players." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins','Segoe UI',system-ui,sans-serif; color: #1a1a1a; font-size: 15px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    main.shell { margin-top: -52px; position: relative; padding-bottom: 56px; }
+    .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--green-text); }
+    input, textarea, select { font: inherit; font-size: 14px; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: inherit; }
+    input:focus, textarea:focus, select:focus { outline: 2px solid var(--green); border-color: var(--green); }
+    textarea { min-height: 110px; resize: vertical; }
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .g4 { display: grid; grid-template-columns: 2fr 1.4fr 1fr auto; gap: 8px; align-items: end; }
+    .btn { font: inherit; font-weight: 600; font-size: 14px; border: 0; cursor: pointer; background: var(--green); color: #fff; padding: 10px 20px; border-radius: 999px; }
+    .btn:hover { background: var(--green-dark); }
+    .btn.alt { background: var(--surface); color: var(--green-text); border: 1px solid var(--green); }
+    .btn.alt:hover { background: var(--green-light); }
+    .btn.danger { background: var(--surface); color: #b03a2e; border: 1px solid #e3b5ae; }
+    .btn.sm { padding: 5px 12px; font-size: 12.5px; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .msg { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 14px; background: #fdecea; color: #8a2b20; }
+    .msg.ok { background: var(--green-light); color: var(--green-text); }
+    .badge { display: inline-block; background: var(--green-light); color: var(--green-text); font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+    .badge.grey { background: rgba(127,127,127,.15); color: var(--muted); }
+    .badge.live { background: var(--green); color: #fff; }
+    .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+    details summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--green); margin: 6px 0 10px; }
+    .tl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 4px; border-bottom: 1px solid var(--border); }
+    a.tl:hover { background: var(--green-light); }
+    .plist { list-style: none; }
+    .plist li { display: grid; grid-template-columns: 30px 1fr auto auto 32px; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .plist .n { color: var(--muted); font-size: 12.5px; text-align: right; }
+    .plist small { color: var(--muted); }
+    .plist input.seedin { width: 64px; padding: 4px 8px; }
+    .x { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .x:hover { color: #c0392b; }
+    .champ { background: linear-gradient(135deg, #e8c25a, #f6e3a1); color: #4a3500; border-radius: var(--radius-lg); padding: 18px 24px; margin-bottom: 20px; display: flex; gap: 14px; align-items: center; font-weight: 600; }
+    .champ b { font-size: 20px; }
+    /* ── Bracket ── */
+    .bwrap { overflow-x: auto; padding-bottom: 12px; -webkit-overflow-scrolling: touch; }
+    .bracket { display: flex; gap: 38px; min-width: max-content; align-items: stretch; padding: 4px 2px; }
+    .rd { display: flex; flex-direction: column; min-width: 250px; }
+    .rd h3 { font-size: 12px; letter-spacing: .7px; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 10px; text-align: center; }
+    .rd .ms { display: flex; flex-direction: column; justify-content: space-around; flex: 1; gap: 14px; }
+    .m { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); overflow: hidden; }
+    .rd:not(:last-child) .m::after { content: ''; position: absolute; right: -20px; top: 50%; width: 20px; border-top: 2px solid var(--border); }
+    .m.tied { border-color: #d9a441; }
+    .pl { display: grid; grid-template-columns: 22px 1fr auto 26px; gap: 8px; align-items: center; padding: 9px 12px; font-size: 14px; }
+    .pl + .pl { border-top: 1px solid var(--border); }
+    .pl .sd { font-size: 11px; color: var(--muted); text-align: center; }
+    .pl .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+    .pl .nm small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+    .pl .rt { font-size: 12px; color: var(--muted); }
+    .pl .sc { text-align: center; font-weight: 700; font-size: 13px; }
+    .pl.win { background: var(--green-light); }
+    .pl.win .nm, .pl.win .sc { color: var(--green-text); font-weight: 700; }
+    .pl.lose .nm { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(127,127,127,.4); }
+    .pl.tbd .nm, .pl.bye .nm { color: var(--muted); font-style: italic; font-weight: 400; }
+    .mst { font-size: 11.5px; padding: 4px 12px; background: rgba(127,127,127,.08); color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+    .act { padding: 8px 10px 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .act .btn { padding: 4px 10px; font-size: 12px; }
+    .act details { width: 100%; } .act details summary { font-size: 12px; margin: 2px 0; }
+    .act input { padding: 6px 10px; font-size: 12.5px; margin-top: 6px; }
+    .legend { font-size: 12.5px; color: var(--muted); }
+    .audit li { font-size: 12.5px; padding: 6px 0; border-bottom: 1px solid var(--border); list-style: none; }
+    /* ── Teams ── */
+    .tlogo { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex: none; background: var(--green-light); }
+    .tlogo.ph { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--green-text); }
+    .tcard { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 14px; background: var(--surface); }
+    .thead { display: flex; align-items: center; gap: 12px; }
+    .thead .tlogo { width: 44px; height: 44px; font-size: 15px; }
+    .pl .nm.tn { display: flex; align-items: center; gap: 8px; }
+    .pl .nm.tn > span { overflow: hidden; text-overflow: ellipsis; }
+    .pairbtn { margin: 0 10px 10px; width: calc(100% - 20px); }
+    .ovl { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 4vh 12px; overflow-y: auto; }
+    .ovl[hidden] { display: none; }
+    .mdl { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 940px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.4); position: relative; }
+    .mdl .xx { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 26px; cursor: pointer; color: var(--muted); }
+    .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; text-align: center; margin: 6px 0 16px; }
+    .vs .tm { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 600; }
+    .vs .tm .tlogo { width: 54px; height: 54px; font-size: 18px; }
+    .vs .big { font-size: 30px; font-weight: 700; color: var(--green-text); white-space: nowrap; }
+    .vs .tm.win { color: var(--green-text); }
+    .tscroll { overflow-x: auto; }
+    table.bt { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+    table.bt th { text-align: left; font-size: 11.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    table.bt td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    table.bt small { color: var(--muted); }
+    table.bt select { padding: 6px 8px; font-size: 13px; }
+    table.bt td.res { white-space: nowrap; text-align: center; font-weight: 700; }
+    table.bt .btn.on { background: var(--green-dark); color: #fff; }
+    table.bt input.gl { padding: 5px 8px; font-size: 12.5px; min-width: 150px; }
+    .dupe select { outline: 2px solid #c0392b; }
+    @media (max-width: 700px) {
+      .g2, .g4 { grid-template-columns: 1fr; } .card { padding: 18px 14px; }
+      .plist li { grid-template-columns: 24px 1fr auto 28px; } .plist li .rtg { display: none; }
+      .rd { min-width: 232px; } .bracket { gap: 28px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="bracket">
+  <script src="assets/site.js"></script>
+
+  <section class="page-hero">
+    <p class="eyebrow" id="hEye">Free tool for clubs, schools &amp; organizers</p>
+    <h1 id="hTitle">Tournament <em>Brackets</em></h1>
+    <p class="lead" id="hLead">Create a knockout tournament, draw the bracket automatically, enter results and share a live link.</p>
+  </section>
+
+  <main class="shell"><div id="app"></div></main>
+
+  <div class="ovl" id="ovl" hidden></div>
+  <div id="sh-footer-slot"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/bracket-engine.js"></script>
+  <script>
+  const sb = window.supabase.createClient('https://nflnwkmypkkwoegesxvi.supabase.co', 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq');
+  const E = window.BracketEngine;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ID = new URLSearchParams(location.search).get('b');
+  let user = null, myClubs = [], B = null, parts = [], matches = [], members = [], boards = [], audit = [], can = false, busy = false, flash = '', openMatch = null;
+  const STATUS = { draft: 'Draft', registration: 'Registration open', in_progress: 'In progress', completed: 'Completed', cancelled: 'Cancelled' };
+  const SEEDING = { rating: 'By rating (highest seed first)', random: 'Random draw', manual: 'Manual seeds' };
+  const pubLink = () => location.origin + location.pathname + '?b=' + ID;
+  const P = id => parts.find(p => p.id === id);
+  function hero(eye, title, lead) { $('#hEye').textContent = eye; $('#hTitle').innerHTML = title; $('#hLead').textContent = lead || ''; }
+  const who = () => user ? ((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user.email || '').split('@')[0]) : '';
+  const signIn = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+  function notice(msg, ok) { flash = msg ? `<div class="msg${ok ? ' ok' : ''}">${esc(msg)}</div>` : ''; const f = openMatch ? $('#mflash') : $('#flash'); if (f) f.innerHTML = flash; if (msg && !openMatch) window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  const niceErr = e => { const m = (e && e.message) || 'Something went wrong';
+    if (/bracket_team_members_user_uq/.test(m)) return 'That Chess.com username is already on a team in this bracket.';
+    if (/bracket_participants_user_uq/.test(m)) return 'That Chess.com username is already registered in this bracket.';
+    if (/foreign key/i.test(m) && /bracket_team_members|bracket_boards/.test(m)) return 'This player is on a board pairing. Change or clear that pairing first.';
+    if (/row-level security/i.test(m)) return 'Not allowed — this bracket has already started or you do not have permission.';
+    return m; };
+
+  /* ───────────── Landing: create + list ───────────── */
+  async function landing() {
+    hero('Free tool for clubs, schools & organizers', 'Tournament <em>Brackets</em>', 'Create a knockout tournament, draw the bracket automatically, enter results and share a live link.');
+    $('#app').innerHTML = `<div id="flash"></div><div id="create"></div><div class="card"><h2>Public brackets</h2><p class="sub">Knockout tournaments from clubs and organizers across Pakistan.</p><div id="list"><p class="sub">Loading…</p></div></div>`;
+    drawCreate();
+    const { data, error } = await sb.from('brackets').select('id,name,status,start_date,created_at').eq('is_public', true).order('created_at', { ascending: false }).limit(40);
+    $('#list').innerHTML = error ? `<div class="msg">Could not load brackets.</div>` : !data.length ? '<p class="sub">No brackets yet. Be the first to create one.</p>' :
+      data.map(b => `<a class="tl" href="?b=${esc(b.id)}"><div><b>${esc(b.name)}</b><div class="sub" style="margin:2px 0 0">${b.start_date ? esc(b.start_date) : 'Date to be announced'}</div></div><span class="badge ${b.status === 'in_progress' ? 'live' : ''}">${esc(STATUS[b.status] || b.status)}</span></a>`).join('');
+  }
+  function drawCreate() {
+    const box = $('#create'); if (!box) return;
+    if (!user) { box.innerHTML = `<div class="card"><h2>Create a bracket</h2><p class="sub">Sign in with Google to create a tournament. Anyone can <b>view</b> a bracket without signing in.</p><button class="btn" id="si">Sign in with Google</button></div>`; $('#si').onclick = signIn; return; }
+    box.innerHTML = `<div class="card"><h2>Create a knockout bracket</h2><p class="sub">Signed in as <b>${esc(who())}</b>. Choose individual (1 v 1) or team knockout.</p>
+      <div class="g2"><div><label>Tournament name *</label><input id="bn" maxlength="100" placeholder="e.g. ChessHub Knockout 2026"></div>
+      <div><label>Start date</label><input id="bd" type="date"></div></div>
+      <div class="g2" style="margin-top:14px"><div><label>Format</label><select id="bm"><option value="individual">Individual knockout (1 v 1)</option><option value="team">Team knockout (boards)</option></select></div>
+      <div><label>Seeding</label><select id="bs"><option value="rating">By rating (highest seed first)</option><option value="random">Random draw</option><option value="manual">Manual seeds</option></select></div></div>
+      <div id="bbox" style="margin-top:14px;display:none"><label>Boards per team</label><input id="bb" type="number" min="1" max="12" value="5"><p class="note" style="margin-top:4px">Each team match is played on this many boards. Common choices: 3, 5, 8 or 10.</p></div>
+      <div style="margin-top:14px"><label>Club (optional)</label><select id="bc"><option value="">No club — individual organizer</option>${myClubs.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="bgo">Create bracket</button></div></div>`;
+    $('#bgo').onclick = createBracket;
+    $('#bm').onchange = () => { $('#bbox').style.display = $('#bm').value === 'team' ? '' : 'none'; };
+  }
+  async function createBracket() {
+    const name = $('#bn').value.trim(); if (name.length < 3) return notice('Please enter a tournament name (at least 3 characters).');
+    const btn = $('#bgo'); btn.disabled = true; btn.textContent = 'Creating…';
+    const mode = $('#bm').value, bds = Math.max(1, Math.min(12, parseInt($('#bb').value, 10) || 5));
+    const row = { name, start_date: $('#bd').value || null, seeding: $('#bs').value, mode, boards_per_team: bds, user_id: user.id, club_id: $('#bc').value || null };
+    const { data, error } = await sb.from('brackets').insert([row]).select('id').single();
+    if (error || !data) { btn.disabled = false; btn.textContent = 'Create bracket'; return notice('Could not create the bracket: ' + (error ? error.message : 'unknown error')); }
+    location.href = '?b=' + data.id;
+  }
+
+  /* ───────────── Load + render a bracket ───────────── */
+  async function load(first) {
+    const { data: br, error } = await sb.from('brackets').select('*').eq('id', ID).maybeSingle();
+    if (error || !br) { if (first) { hero('Brackets', 'Bracket <em>not found</em>', 'Check the link, or create a new bracket.'); $('#app').innerHTML = `<div class="card"><p>${error ? esc(error.message) : 'This bracket does not exist or is private.'}</p><p style="margin-top:12px"><a class="btn alt" href="bracket.html">← All brackets</a></p></div>`; } return; }
+    const team = br.mode === 'team', none = Promise.resolve({ data: [] });
+    const [pr, mr, cm, mm, bb] = await Promise.all([
+      sb.from('bracket_participants').select('*').eq('bracket_id', ID).order('created_at'),
+      sb.from('bracket_matches').select('*').eq('bracket_id', ID).order('round_number').order('match_order'),
+      user ? sb.rpc('bracket_can_manage', { p_bracket: ID }) : Promise.resolve({ data: false }),
+      team ? sb.from('bracket_team_members').select('*').eq('bracket_id', ID).order('created_at') : none,
+      team ? sb.from('bracket_boards').select('*').eq('bracket_id', ID).order('board_number') : none
+    ]);
+    B = br; parts = pr.data || []; matches = mr.data || []; can = !!cm.data; members = mm.data || []; boards = bb.data || [];
+    if (can) { const a = await sb.from('bracket_audit').select('*').eq('bracket_id', ID).order('created_at', { ascending: false }).limit(40); audit = a.data || []; } else audit = [];
+    render();
+  }
+  function render() {
+    const started = B.status !== 'registration' && B.status !== 'draft';
+    const unit = B.mode === 'team' ? 'teams' : 'players';
+    hero(STATUS[B.status] || 'Bracket', esc(B.name), B.description || (parts.length ? parts.length + ' ' + unit + ' · single elimination' : 'Single elimination knockout'));
+    const champ = B.champion_participant_id && P(B.champion_participant_id);
+    $('#app').innerHTML = `<div id="flash">${flash}</div>
+      ${champ ? `<div class="champ"><span style="font-size:34px">🏆</span><div>Champion<br><b>${esc(champ.player_name)}</b></div>${B.mode === 'team' ? logoHTML(champ) : ''}</div>` : ''}
+      <div class="card"><div class="row" style="justify-content:space-between">
+        <div><span class="badge ${B.status === 'in_progress' ? 'live' : ''}">${esc(STATUS[B.status] || B.status)}</span> <span class="badge grey">${B.mode === 'team' ? 'Team knockout · ' + B.boards_per_team + ' boards' : 'Individual knockout'}</span> <span class="badge grey">${parts.length} ${unit}</span> <span class="badge grey">${esc(SEEDING[B.seeding] || B.seeding)}</span></div>
+        <div class="row"><button class="btn alt sm" id="cp">Copy public link</button><a class="btn alt sm" href="bracket.html">All brackets</a></div></div>
+        ${B.start_date ? `<p class="note">Starts ${esc(B.start_date)}</p>` : ''}</div>
+      ${started ? bracketHTML() : (B.mode === 'team' ? teamRegistrationHTML() : registrationHTML())}
+      ${can && audit.length ? auditHTML() : ''}
+      ${can ? dangerHTML() : (user ? '' : `<p class="note">Organizer? <a href="#" id="si2" style="color:var(--green);font-weight:600">Sign in</a> to manage this bracket.</p>`)}`;
+    wire(); drawModal();
+  }
+
+  /* ── registration ── */
+  function registrationHTML() {
+    const list = parts.map((p, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(p.player_name)}</b>${p.chess_username ? ` <small>@${esc(p.chess_username)}</small>` : ''}</span>
+        <span class="rtg"><small>${p.rating != null ? esc(p.rating) : 'unrated'}</small></span>
+        ${can && B.seeding === 'manual' ? `<input class="seedin" type="number" min="1" max="${parts.length}" placeholder="seed" value="${p.seed || ''}" data-seed="${p.id}">` : '<span></span>'}
+        ${can ? `<button class="x" data-del="${p.id}" title="Remove player" aria-label="Remove ${esc(p.player_name)}">×</button>` : '<span></span>'}</li>`).join('');
+    return `${can ? `<div class="card"><h2>Add players</h2><p class="sub">Add players one by one, or paste a list. The bracket is drawn when you press <b>Start bracket</b>.</p>
+        <div class="g4"><div><label>Player name *</label><input id="pn" maxlength="80" placeholder="Full name"></div><div><label>Chess.com username</label><input id="pu" maxlength="60" placeholder="optional"></div><div><label>Rating</label><input id="pr" type="number" min="0" max="4000" placeholder="optional"></div><button class="btn" id="pa">Add</button></div>
+        <details><summary>Paste a list of players</summary><textarea id="bulk" placeholder="One player per line:&#10;Ali Khan, ali_khan_99, 1650&#10;Sara Ahmed, sara_chess, 1500&#10;Bilal Raza"></textarea><div class="row" style="margin-top:8px"><button class="btn alt sm" id="pb">Add pasted players</button><span class="note" style="margin:0">Format: name, Chess.com username (optional), rating (optional)</span></div></details></div>` : ''}
+      <div class="card"><h2>Players (${parts.length})</h2>${parts.length ? `<ul class="plist">${list}</ul>` : '<p class="sub">No players registered yet.</p>'}
+        ${can ? `<div class="row" style="margin-top:16px"><label style="margin:0">Seeding</label><select id="sd" style="width:auto"><option value="rating">By rating</option><option value="random">Random draw</option><option value="manual">Manual seeds</option></select>
+          <button class="btn" id="st" ${parts.length < 2 ? 'disabled' : ''}>Start bracket →</button></div><p class="note">${parts.length < 2 ? 'Add at least 2 players to start.' : `A ${E.nextPow2(parts.length)}-slot bracket will be drawn${E.nextPow2(parts.length) > parts.length ? ` with ${E.nextPow2(parts.length) - parts.length} bye(s) for the top seeds` : ''}. Players can no longer be changed after the bracket starts.`}</p>`
+          : '<p class="note">Registration is open. The bracket will appear here once the organizer starts it.</p>'}</div>`;
+  }
+
+  /* ── the bracket ── */
+  function bracketHTML() {
+    const rounds = E.groupByRound(matches), total = rounds.length;
+    return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">Bracket</h2><span class="legend">${can ? 'Enter results below each match. A draw does not advance anyone — pick the tiebreak winner.' : 'Scroll sideways to see every round.'}</span></div>
+      <div class="bwrap"><div class="bracket">${rounds.map((r, i) => `<div class="rd"><h3>${esc(E.roundName(i + 1, total))}</h3><div class="ms">${r.map(matchHTML).join('')}</div></div>`).join('')}</div></div></div>`;
+  }
+  function side(m, s) {
+    const id = m['participant_' + s + '_id'], p = id && P(id), bye = m.status === 'bye' && !id;
+    if (!p) return `<div class="pl ${bye ? 'bye' : 'tbd'}"><span class="sd"></span><span class="nm">${bye ? 'BYE' : 'TBD'}</span><span></span><span></span></div>`;
+    const done = m.status === 'completed' || (m.status === 'bye'), win = done && m.winner_participant_id === id, lose = m.status === 'completed' && !win;
+    const score = m.status === 'completed' || m.status === 'tied' ? (+m['score_' + s]) : '';
+    const fmt = v => v === '' ? '' : (v % 1 ? (v === .5 ? '½' : Math.floor(v) + '½') : String(v));
+    return `<div class="pl ${win ? 'win' : ''} ${lose ? 'lose' : ''}"><span class="sd">${p.seed || ''}</span><span class="nm" title="${esc(p.player_name)}">${esc(p.player_name)}${p.chess_username ? `<small>@${esc(p.chess_username)}</small>` : ''}</span><span class="rt">${p.rating != null ? esc(p.rating) : ''}</span><span class="sc">${fmt(score)}</span></div>`;
+  }
+  function matchHTML(m) {
+    if (B.mode === 'team') return teamMatchHTML(m);
+    const ready = m.participant_a_id && m.participant_b_id && m.status !== 'bye';
+    const label = { pending: ready ? 'Ready to play' : 'Waiting for players', tied: 'Drawn — tiebreak needed', completed: resultLabel(m), bye: 'Bye' }[m.status];
+    const a = P(m.participant_a_id), b = P(m.participant_b_id), nm = p => p ? esc(p.player_name.split(' ')[0]) : '';
+    return `<div class="m ${m.status}" data-m="${m.id}">${side(m, 'a')}${side(m, 'b')}<div class="mst"><span>${esc(label)}</span>${m.pgn_url ? `<a href="${esc(/^https?:\/\//i.test(m.pgn_url) ? m.pgn_url : '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--green)">Game ↗</a>` : ''}</div>
+      ${can && ready ? `<div class="act">${m.status === 'tied'
+        ? `<span class="legend">Tiebreak winner:</span><button class="btn sm" data-r="draw" data-tb="a">${nm(a)}</button><button class="btn sm" data-r="draw" data-tb="b">${nm(b)}</button>`
+        : `<button class="btn sm" data-r="a">${nm(a)} wins</button><button class="btn sm" data-r="b">${nm(b)} wins</button><button class="btn alt sm" data-r="draw">Draw</button>`}
+        ${m.status !== 'pending' ? '<button class="btn danger sm" data-clear="1">Clear</button>' : ''}
+        <details><summary>More</summary><div class="row"><button class="btn alt sm" data-r="walkover_a">Walkover ${nm(a)}</button><button class="btn alt sm" data-r="walkover_b">Walkover ${nm(b)}</button></div><input type="url" data-pgn placeholder="Game link (optional)" value="${esc(m.pgn_url || '')}"></details></div>` : ''}</div>`;
+  }
+  const resultLabel = m => ({ a: 'Won', b: 'Won', walkover_a: 'Walkover', walkover_b: 'Walkover', draw: 'Won on tiebreak' }[m.result] || 'Completed');
+
+  function auditHTML() {
+    return `<div class="card"><details><summary>Change history (${audit.length})</summary><ul class="audit">${audit.map(a => `<li><b>${esc(a.action)}</b> · ${esc(new Date(a.created_at).toLocaleString('en-GB'))} · ${esc(a.changed_email || '')}${a.new_value && a.new_value.result ? ' · result ' + esc(a.new_value.result) : ''}</li>`).join('')}</ul></details></div>`;
+  }
+  function dangerHTML() {
+    return `<div class="card"><h2>Organizer tools</h2><div class="row" style="margin-top:8px">${B.status !== 'registration' ? '<button class="btn danger sm" id="rs">Reset bracket to registration</button>' : ''}<button class="btn danger sm" id="dl">Delete bracket</button></div><p class="note">Resetting removes all matches and results but keeps your player list.</p></div>`;
+  }
+
+  /* ───────────── Actions ───────────── */
+  async function run(fn, okMsg) {
+    if (busy) return; busy = true;
+    try { const { error } = await fn(); if (error) notice(niceErr(error)); else { notice(okMsg || '', true); await load(false); if (okMsg) notice(okMsg, true); } }
+    catch (e) { notice('Network problem — please try again.'); }
+    busy = false;
+  }
+  function wire() {
+    const si = $('#si2'); if (si) si.onclick = e => { e.preventDefault(); signIn(); };
+    document.querySelectorAll('[data-pair]').forEach(b => b.onclick = () => { openMatch = b.dataset.pair; drawModal(); });
+    $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(pubLink()); notice('Link copied.', true); } catch (e) { prompt('Copy this link', pubLink()); } };
+    if (!can) return;
+    const val = s => ($(s).value || '').trim();
+    if (B.mode === 'team') wireTeams();
+    const pa = $('#pa'); if (pa) {
+      pa.onclick = () => { const name = val('#pn'); if (!name) return notice('Enter the player name.');
+        run(() => sb.from('bracket_participants').insert([{ bracket_id: ID, player_name: name, chess_username: val('#pu') || null, rating: val('#pr') === '' ? null : parseInt(val('#pr'), 10) }]), 'Player added.'); };
+      $('#pb').onclick = () => {
+        const rows = val('#bulk').split('\n').map(l => l.trim()).filter(Boolean).map(l => { const c = l.split(/[,\t]/).map(x => x.trim()); const r = parseInt(c[2], 10); return { bracket_id: ID, player_name: c[0].slice(0, 80), chess_username: c[1] || null, rating: isNaN(r) ? null : r }; }).filter(r => r.player_name);
+        if (!rows.length) return notice('Paste at least one player.');
+        run(() => sb.from('bracket_participants').insert(rows), rows.length + ' players added.');
+      };
+      document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => run(() => sb.from('bracket_participants').delete().eq('id', b.dataset.del)));
+    }
+    document.querySelectorAll('[data-seed]').forEach(i => i.onchange = () => run(() => sb.from('bracket_participants').update({ seed: i.value === '' ? null : parseInt(i.value, 10) }).eq('id', i.dataset.seed)));
+    const sd = $('#sd'); if (sd) { sd.value = B.seeding; sd.onchange = () => run(() => sb.from('brackets').update({ seeding: sd.value, updated_at: new Date().toISOString() }).eq('id', ID)); }
+    const stb = $('#st'); if (stb) stb.onclick = start;
+    document.querySelectorAll('.m [data-r]').forEach(b => b.onclick = () => {
+      const card = b.closest('.m'), pgn = card.querySelector('[data-pgn]');
+      run(() => sb.rpc('bracket_set_result', { p_match: card.dataset.m, p_result: b.dataset.r, p_tiebreak: b.dataset.tb || null, p_pgn: pgn && pgn.value.trim() ? pgn.value.trim() : null }));
+    });
+    document.querySelectorAll('.m [data-clear]').forEach(b => b.onclick = () => { if (confirm('Clear this result? The winner is removed from the next round.')) run(() => sb.rpc('bracket_clear_result', { p_match: b.closest('.m').dataset.m })); });
+    const rs = $('#rs'); if (rs) rs.onclick = () => { if (confirm('Reset the bracket? All matches and results will be deleted. Your player list is kept.')) run(() => sb.rpc('bracket_reset', { p_bracket: ID }), 'Bracket reset.'); };
+    $('#dl').onclick = async () => { if (!confirm('Delete this bracket permanently?')) return; const { error } = await sb.from('brackets').delete().eq('id', ID); if (error) notice(error.message); else location.href = 'bracket.html'; };
+  }
+  function start() {
+    try {
+      const plan = E.build(B.mode === 'team' ? parts.map(t => Object.assign({}, t, { rating: teamRating(t) })) : parts, { seeding: B.seeding });
+      run(() => sb.rpc('bracket_start', { p_bracket: ID, p_seeds: plan.seeds, p_matches: plan.matches }), 'Bracket drawn — good luck to everyone!');
+    } catch (e) { notice(e.message); }
+  }
+
+  /* ───────────── Team knockout ───────────── */
+  const membersOf = tid => members.filter(m => m.team_id === tid);
+  const boardsOf = mid => boards.filter(b => b.match_id === mid).sort((a, b) => a.board_number - b.board_number);
+  const MEM = id => members.find(m => m.id === id);
+  const RES = { a: '1 – 0', b: '0 – 1', draw: '½ – ½', walkover_a: 'W/O 1 – 0', walkover_b: 'W/O 0 – 1' };
+  const fmtPts = v => { v = +v || 0; const w = Math.floor(v); return v % 1 ? (w ? String(w) : '') + '½' : String(v); };
+  function teamRating(t) {
+    const r = membersOf(t.id).map(m => m.rating).filter(x => x != null).sort((a, b) => b - a).slice(0, B.boards_per_team);
+    return r.length ? Math.round(r.reduce((a, b) => a + b, 0) / r.length) : null;
+  }
+  function logoHTML(t) {
+    const u = t && t.logo_url;
+    if (u && /^https?:\/\//i.test(u)) return `<img class="tlogo" src="${esc(u)}" alt="" loading="lazy">`;
+    const ini = String(t && t.player_name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return `<span class="tlogo ph" aria-hidden="true">${esc(ini)}</span>`;
+  }
+  async function uploadLogo(file) {
+    if (!/^image\//.test(file.type)) throw new Error('The logo must be an image file.');
+    if (file.size > 2 * 1024 * 1024) throw new Error('The logo must be under 2 MB.');
+    const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'png';
+    const name = 'team_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    const { error } = await sb.storage.from('posters').upload(name, file, { contentType: file.type });
+    if (error) throw new Error('Logo upload failed: ' + error.message);
+    return sb.storage.from('posters').getPublicUrl(name).data.publicUrl;
+  }
+  const SEEDSEL = `<select id="sd" style="width:auto"><option value="rating">By team rating</option><option value="random">Random draw</option><option value="manual">Manual seeds</option></select>`;
+
+  function teamCardHTML(t) {
+    const n = B.boards_per_team, ms = membersOf(t.id), short = ms.length < n, r = teamRating(t);
+    return `<div class="tcard" data-team="${t.id}">
+      <div class="thead">${logoHTML(t)}<div style="flex:1;min-width:0"><b>${esc(t.player_name)}</b>
+        <div class="sub" style="margin:0">${ms.length} player${ms.length === 1 ? '' : 's'} · team rating ${r != null ? r : '—'}${t.description ? ' · ' + esc(t.description) : ''}</div></div>
+        ${can && B.seeding === 'manual' ? `<input class="seedin" type="number" min="1" max="${parts.length}" placeholder="seed" value="${t.seed || ''}" data-seed="${t.id}" style="width:70px">` : ''}
+        ${can ? `<button class="x" data-delteam="${t.id}" title="Remove team" aria-label="Remove ${esc(t.player_name)}">×</button>` : ''}</div>
+      ${short ? `<div class="msg" style="margin:10px 0 0">Needs at least ${n} players (has ${ms.length}).</div>` : ''}
+      ${ms.length ? `<ul class="plist" style="margin-top:8px">${ms.map((m, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(m.player_name)}</b>${m.chess_username ? ` <small>@${esc(m.chess_username)}</small>` : ''}</span>
+          <span class="rtg">${can ? `<input class="seedin" type="number" min="0" max="4000" placeholder="rating" value="${m.rating != null ? m.rating : ''}" data-mrating="${m.id}">` : `<small>${m.rating != null ? esc(m.rating) : 'unrated'}</small>`}</span><span></span>
+          ${can ? `<button class="x" data-delmem="${m.id}" title="Remove player" aria-label="Remove ${esc(m.player_name)}">×</button>` : '<span></span>'}</li>`).join('')}</ul>` : '<p class="sub" style="margin-top:8px">No players yet.</p>'}
+      ${can ? `<div class="g4" style="margin-top:10px" data-addm="${t.id}"><div><label>Player name *</label><input data-f="n" maxlength="80"></div><div><label>Chess.com username</label><input data-f="u" maxlength="60"></div><div><label>Rating</label><input data-f="r" type="number" min="0" max="4000"></div><button class="btn sm" data-addbtn="${t.id}">Add</button></div>
+        <details><summary>Paste roster</summary><textarea data-bulkm="${t.id}" placeholder="One player per line:&#10;Ali Khan, ali_khan, 1650&#10;Sara Ahmed, sara_chess, 1500"></textarea><div class="row" style="margin-top:8px"><button class="btn alt sm" data-pastem="${t.id}">Add pasted players</button></div></details>` : ''}
+    </div>`;
+  }
+  function teamRegistrationHTML() {
+    const n = B.boards_per_team, short = parts.filter(t => membersOf(t.id).length < n);
+    const slots = E.nextPow2(Math.max(2, parts.length));
+    return `${can ? `<div class="card"><h2>Add a team</h2><p class="sub">Every match is played on <b>${n}</b> boards, so each team needs at least ${n} players.</p>
+        <div class="g2"><div><label>Team name *</label><input id="tn" maxlength="80" placeholder="e.g. ChessHub Pakistan"></div><div><label>Short description</label><input id="td" maxlength="160" placeholder="optional"></div></div>
+        <div class="g2" style="margin-top:12px"><div><label>Logo (image, max 2 MB)</label><input id="tf" type="file" accept="image/*"></div><div><label>…or a logo link</label><input id="tu" type="url" placeholder="https://… (optional)"></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="ta">Add team</button></div></div>` : ''}
+      <div class="card"><h2>Teams (${parts.length})</h2>${parts.length ? parts.map(teamCardHTML).join('') : '<p class="sub">No teams registered yet.</p>'}
+        ${can ? `<div class="row" style="margin-top:10px"><label style="margin:0">Boards per team</label><input id="bpt" type="number" min="1" max="12" value="${n}" style="width:80px"><label style="margin:0">Seeding</label>${SEEDSEL}
+          <button class="btn" id="st" ${parts.length < 2 || short.length ? 'disabled' : ''}>Start bracket →</button></div>
+          <p class="note">${parts.length < 2 ? 'Add at least 2 teams to start.' : short.length ? 'Not ready: ' + short.map(t => esc(t.player_name) + ' (' + membersOf(t.id).length + '/' + n + ')').join(', ') + ' — each team needs ' + n + ' players.' : `A ${slots}-slot bracket will be drawn${slots > parts.length ? ` with ${slots - parts.length} bye(s) for the top seeds` : ''}. Teams are seeded by the average rating of their top ${n} players. Pairings for each match are made after the bracket starts.`}</p>`
+          : '<p class="note">Registration is open. The bracket will appear here once the organizer starts it.</p>'}</div>`;
+  }
+
+  function teamMatchHTML(m) {
+    const a = P(m.participant_a_id), b = P(m.participant_b_id), ready = !!(a && b) && m.status !== 'bye';
+    const bs = boardsOf(m.id), played = bs.filter(x => x.result).length;
+    const showScore = m.status === 'completed' || m.status === 'tied' || played > 0;
+    const row = (t, s) => {
+      if (!t) return `<div class="pl tbd"><span class="sd"></span><span class="nm">${m.status === 'bye' ? 'BYE' : 'TBD'}</span><span></span><span></span></div>`;
+      const win = m.status === 'completed' && m.winner_participant_id === t.id, lose = m.status === 'completed' && !win;
+      return `<div class="pl ${win ? 'win' : ''} ${lose ? 'lose' : ''}"><span class="sd">${t.seed || ''}</span><span class="nm tn" title="${esc(t.player_name)}">${logoHTML(t)}<span>${esc(t.player_name)}</span></span><span class="rt"></span><span class="sc">${showScore ? fmtPts(m['score_' + s]) : ''}</span></div>`;
+    };
+    const isFF = m.status === 'completed' && (m.result === 'walkover_a' || m.result === 'walkover_b');
+    const label = m.status === 'bye' ? 'Bye' : m.status === 'tied' ? 'Drawn — tiebreak needed' : isFF ? 'Won by forfeit' : m.status === 'completed' ? (m.result === 'draw' ? 'Won on tiebreak' : 'Completed')
+      : !ready ? 'Waiting for teams' : !bs.length ? 'Pairings not set' : `${played}/${bs.length} boards played${m.pairings_locked ? '' : ' · pairings not locked'}`;
+    const ctl = !(can && ready) ? '' : m.status === 'tied'
+      ? `<div class="act"><span class="legend">Tiebreak winner:</span><button class="btn sm" data-r="draw" data-tb="a">${esc(a.player_name)}</button><button class="btn sm" data-r="draw" data-tb="b">${esc(b.player_name)}</button></div>`
+      : `<div class="act"><details><summary>More</summary><div class="row"><button class="btn alt sm" data-r="walkover_a">${esc(a.player_name)} wins by forfeit</button><button class="btn alt sm" data-r="walkover_b">${esc(b.player_name)} wins by forfeit</button></div></details>
+         ${m.status === 'completed' && (isFF || m.result === 'draw') ? '<button class="btn danger sm" data-clear="1">Clear forfeit / tiebreak</button>' : ''}</div>`;
+    return `<div class="m ${m.status}" data-m="${m.id}">${row(a, 'a')}${row(b, 'b')}<div class="mst"><span>${esc(label)}</span></div>
+      ${ready && !(m.status === 'completed' && !bs.length) ? `<button class="btn alt sm pairbtn" data-pair="${m.id}">${can && !bs.length ? 'Set up player pairings' : 'View player pairings'}</button>` : ''}${ctl}</div>`;
+  }
+
+  function wireTeams() {
+    const v = s => (($(s) && $(s).value) || '').trim();
+    const ta = $('#ta');
+    if (ta) ta.onclick = async () => {
+      const name = v('#tn'); if (!name) return notice('Enter the team name.');
+      ta.disabled = true;
+      try {
+        let logo = v('#tu') || null; const f = $('#tf').files[0]; if (f) logo = await uploadLogo(f);
+        if (logo && !/^https?:\/\//i.test(logo)) throw new Error('The logo link must start with https://');
+        await run(() => sb.from('bracket_participants').insert([{ bracket_id: ID, player_name: name, description: v('#td') || null, logo_url: logo }]), 'Team added.');
+      } catch (e) { notice(e.message || 'Could not add the team.'); }
+      ta.disabled = false;
+    };
+    const bpt = $('#bpt'); if (bpt) bpt.onchange = () => { const n = Math.max(1, Math.min(12, parseInt(bpt.value, 10) || 5)); run(() => sb.from('brackets').update({ boards_per_team: n, updated_at: new Date().toISOString() }).eq('id', ID)); };
+    document.querySelectorAll('[data-delteam]').forEach(b => b.onclick = () => { if (confirm('Remove this team and its roster?')) run(() => sb.from('bracket_participants').delete().eq('id', b.dataset.delteam)); });
+    document.querySelectorAll('[data-delmem]').forEach(b => b.onclick = () => run(() => sb.from('bracket_team_members').delete().eq('id', b.dataset.delmem)));
+    document.querySelectorAll('[data-mrating]').forEach(i => i.onchange = () => run(() => sb.from('bracket_team_members').update({ rating: i.value === '' ? null : parseInt(i.value, 10) }).eq('id', i.dataset.mrating)));
+    document.querySelectorAll('[data-addbtn]').forEach(btn => btn.onclick = () => {
+      const box = btn.closest('[data-addm]'), g = k => (box.querySelector(`[data-f="${k}"]`).value || '').trim(), tid = btn.dataset.addbtn;
+      if (!g('n')) return notice('Enter the player name.');
+      run(() => sb.from('bracket_team_members').insert([{ bracket_id: ID, team_id: tid, player_name: g('n'), chess_username: g('u') || null, rating: g('r') === '' ? null : parseInt(g('r'), 10) }]), 'Player added.');
+    });
+    document.querySelectorAll('[data-pastem]').forEach(btn => btn.onclick = () => {
+      const tid = btn.dataset.pastem, ta2 = document.querySelector(`[data-bulkm="${tid}"]`);
+      const rows = ta2.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const c = l.split(/[,\t]/).map(x => x.trim()); const r = parseInt(c[2], 10); return { bracket_id: ID, team_id: tid, player_name: c[0].slice(0, 80), chess_username: c[1] || null, rating: isNaN(r) ? null : r }; }).filter(r => r.player_name);
+      if (!rows.length) return notice('Paste at least one player.');
+      run(() => sb.from('bracket_team_members').insert(rows), rows.length + ' players added.');
+    });
+  }
+
+  /* ── Player pairings window ── */
+  function selHTML(side, board, list, cur) {
+    return `<select data-sel="${side}" data-board="${board}">${list.map(m => `<option value="${m.id}" ${m.id === cur ? 'selected' : ''}>${esc(m.player_name)}${m.rating != null ? ' (' + m.rating + ')' : ''}</option>`).join('')}</select>`;
+  }
+  function memCell(m) { return m ? `<b>${esc(m.player_name)}</b>${m.chess_username ? ` <small>@${esc(m.chess_username)}</small>` : ''} <small>${m.rating != null ? esc(m.rating) : ''}</small>` : '—'; }
+  function drawModal() {
+    const ov = $('#ovl'); if (!ov) return;
+    const m = openMatch && matches.find(x => x.id === openMatch), ta = m && P(m.participant_a_id), tb = m && P(m.participant_b_id);
+    if (!m || !ta || !tb) { openMatch = null; ov.hidden = true; ov.innerHTML = ''; document.body.style.overflow = ''; return; }
+    const bs = boardsOf(m.id), anyRes = bs.some(b => b.result), locked = m.pairings_locked, done = m.status === 'completed';
+    const editable = can && m.status === 'pending' && !locked && !anyRes, n = B.boards_per_team;
+    const showScore = bs.length && (anyRes || m.status !== 'pending');
+    const winA = done && m.winner_participant_id === ta.id, winB = done && m.winner_participant_id === tb.id;
+    const rows = bs.map(b => {
+      const ma = MEM(b.team_a_member_id), mb = MEM(b.team_b_member_id);
+      const A = editable ? selHTML('a', b.board_number, membersOf(ta.id), b.team_a_member_id) : memCell(ma);
+      const Bc = editable ? selHTML('b', b.board_number, membersOf(tb.id), b.team_b_member_id) : memCell(mb);
+      const on = r => b.result === r ? 'on' : '';
+      const res = can && locked ? `<button class="btn alt sm ${on('a')}" data-br="a" data-bd="${b.id}" title="${esc(ta.player_name)} wins">1–0</button> <button class="btn alt sm ${on('draw')}" data-br="draw" data-bd="${b.id}">½–½</button> <button class="btn alt sm ${on('b')}" data-br="b" data-bd="${b.id}" title="${esc(tb.player_name)} wins">0–1</button>
+          <details style="display:inline-block"><summary style="display:inline">⋯</summary><div class="row" style="margin-top:6px"><button class="btn alt sm ${on('walkover_a')}" data-br="walkover_a" data-bd="${b.id}">W/O left</button><button class="btn alt sm ${on('walkover_b')}" data-br="walkover_b" data-bd="${b.id}">W/O right</button>${b.result ? `<button class="btn danger sm" data-bc="${b.id}">Clear</button>` : ''}</div></details>`
+        : (b.result ? RES[b.result] : '–');
+      const link = can && locked ? `<input class="gl" data-gl="${b.id}" type="url" placeholder="Game link (optional)" value="${esc(b.pgn_url || '')}">`
+        : (b.pgn_url && /^https?:\/\//i.test(b.pgn_url) ? `<a href="${esc(b.pgn_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--green)">Game ↗</a>` : '');
+      return `<tr><td>${b.board_number}</td><td>${A}</td><td class="res">${res}</td><td>${Bc}</td><td>${link}</td></tr>`;
+    }).join('');
+    const status = m.status === 'tied' ? 'Drawn — a tiebreak decision is needed' : done ? (m.result === 'draw' ? 'Completed — decided on tiebreak' : (m.result || '').startsWith('walkover') ? 'Completed — forfeit' : 'Completed') : !bs.length ? 'Pairings not set' : locked ? `Pairings locked · ${bs.filter(x => x.result).length}/${bs.length} boards played` : 'Pairings not locked yet';
+    const tbCtl = can && m.status === 'tied' ? `<div class="row" style="margin:12px 0"><b>Tiebreak winner:</b><button class="btn" data-mt="a">${esc(ta.player_name)}</button><button class="btn" data-mt="b">${esc(tb.player_name)}</button></div>` : '';
+    const ctl = !can ? '' : !bs.length && m.status === 'pending'
+      ? `<div class="row" style="margin-top:14px"><button class="btn" data-ma="gen">Generate pairings (top ${n} by rating)</button><span class="note" style="margin:0">Highest-rated player of each team on board 1, and so on.</span></div>`
+      : editable ? `<div class="row" style="margin-top:14px"><button class="btn alt" data-ma="gen">Re-generate automatically</button><button class="btn alt" data-ma="save" id="msave">Save arrangement</button><button class="btn" data-ma="lock" id="mlock">Lock pairings</button></div><p class="note">Change any player with the drop-downs, then lock the pairings to start entering results. A player can only play one board.</p>`
+      : locked && !anyRes && m.status === 'pending' ? `<div class="row" style="margin-top:14px"><button class="btn danger" data-ma="unlock">Unlock pairings</button></div>` : '';
+    ov.hidden = false; document.body.style.overflow = 'hidden';
+    ov.innerHTML = `<div class="mdl" role="dialog" aria-modal="true" aria-label="Player pairings"><button class="xx" data-ma="close" aria-label="Close">×</button>
+      <div id="mflash"></div>
+      <div class="vs"><div class="tm ${winA ? 'win' : ''}">${logoHTML(ta)}<span>${esc(ta.player_name)}</span></div><div class="big">${showScore ? fmtPts(m.score_a) + ' – ' + fmtPts(m.score_b) : 'vs'}</div><div class="tm ${winB ? 'win' : ''}">${logoHTML(tb)}<span>${esc(tb.player_name)}</span></div></div>
+      <p class="sub" style="text-align:center">${esc(status)}</p>${tbCtl}
+      ${bs.length ? `<div class="tscroll"><table class="bt"><thead><tr><th>Board</th><th>${esc(ta.player_name)}</th><th style="text-align:center">Result</th><th>${esc(tb.player_name)}</th><th>Game</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="sub" style="text-align:center">The player pairings have not been set yet.</p>'}
+      ${ctl}</div>`;
+    ov.querySelectorAll('select[data-sel]').forEach(sl => sl.onchange = checkDupes);
+    checkDupes();
+  }
+  function readArrangement() {
+    const out = {};
+    $('#ovl').querySelectorAll('select[data-sel]').forEach(s => { const k = s.dataset.board; (out[k] = out[k] || { board: parseInt(k, 10) })[s.dataset.sel] = s.value; });
+    return Object.values(out).sort((x, y) => x.board - y.board);
+  }
+  function checkDupes() {
+    const ov = $('#ovl'), sv = ov.querySelector('#msave'), lk = ov.querySelector('#mlock'); if (!sv) return;
+    let bad = false;
+    ['a', 'b'].forEach(side => { const sels = [...ov.querySelectorAll(`select[data-sel="${side}"]`)], seen = {};
+      sels.forEach(s => { s.parentElement.classList.remove('dupe'); seen[s.value] = (seen[s.value] || 0) + 1; });
+      sels.forEach(s => { if (seen[s.value] > 1) { s.parentElement.classList.add('dupe'); bad = true; } }); });
+    sv.disabled = lk.disabled = bad;
+    const hint = ov.querySelector('#dupemsg');
+    if (bad && !hint) sv.parentElement.insertAdjacentHTML('afterend', '<div class="msg" id="dupemsg" style="margin-top:10px">A player is selected on more than one board. Change one of the highlighted boards.</div>');
+    if (!bad && hint) hint.remove();
+  }
+  function closeModal() { openMatch = null; flash = ''; const f = $('#flash'); if (f) f.innerHTML = ''; drawModal(); }
+  function wireModal() {
+    const ov = $('#ovl');
+    ov.addEventListener('click', async e => {
+      if (e.target === ov) return closeModal();
+      const t = e.target.closest('[data-ma],[data-br],[data-bc],[data-mt]'); if (!t || !openMatch) return;
+      const mid = openMatch;
+      if (t.dataset.ma === 'close') return closeModal();
+      if (t.dataset.ma === 'gen') return run(() => sb.rpc('bracket_generate_pairings', { p_match: mid }), 'Pairings generated.');
+      if (t.dataset.ma === 'save') return run(() => sb.rpc('bracket_save_pairings', { p_match: mid, p_boards: readArrangement() }), 'Arrangement saved.');
+      if (t.dataset.ma === 'lock') {
+        const cur = readArrangement(), saved = boardsOf(mid), same = cur.every(c => { const b = saved.find(x => x.board_number === c.board); return b && b.team_a_member_id === c.a && b.team_b_member_id === c.b; });
+        return run(async () => { if (!same) { const r = await sb.rpc('bracket_save_pairings', { p_match: mid, p_boards: cur }); if (r.error) return r; } return sb.rpc('bracket_lock_pairings', { p_match: mid, p_lock: true }); }, 'Pairings locked — you can now enter results.');
+      }
+      if (t.dataset.ma === 'unlock') return run(() => sb.rpc('bracket_lock_pairings', { p_match: mid, p_lock: false }), 'Pairings unlocked.');
+      if (t.dataset.br) { const gl = ov.querySelector(`[data-gl="${t.dataset.bd}"]`), link = gl && gl.value.trim();
+        return run(() => sb.rpc('bracket_set_board_result', { p_board: t.dataset.bd, p_result: t.dataset.br, p_pgn: link || null })); }
+      if (t.dataset.bc) return run(() => sb.rpc('bracket_set_board_result', { p_board: t.dataset.bc, p_result: null }));
+      if (t.dataset.mt) return run(() => sb.rpc('bracket_set_result', { p_match: mid, p_result: 'draw', p_tiebreak: t.dataset.mt }));
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && openMatch) closeModal(); });
+  }
+
+  /* ───────────── Boot ───────────── */
+  async function loadClubs() { if (!user) { myClubs = []; return; } const { data } = await sb.from('clubs').select('id,name').eq('user_id', user.id); myClubs = data || []; }
+  (async () => {
+    wireModal();
+    const { data: { session } } = await sb.auth.getSession(); user = session && session.user || null; await loadClubs();
+    sb.auth.onAuthStateChange(async (_e, s) => { const u = s && s.user || null; if ((u && u.id) === (user && user.id)) return; user = u; await loadClubs(); if (ID) load(false); else drawCreate(); });
+    if (ID) { await load(true); setInterval(() => { if (!can && !busy && document.visibilityState === 'visible') load(false); }, 20000); } else landing();
+  })();
+  </script>
+</body>
+</html>

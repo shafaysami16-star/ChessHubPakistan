@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>ChessHub Pakistan — Find chess tournaments across Pakistan</title>
+  <meta name="description" content="Find chess tournaments across Pakistan, from local clubs to national championships. Every level. Every city." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; color: #1a1a1a; font-size: 16px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; }
+
+    /* ── Home hero: uses the banner artwork ── */
+    .hero {
+      position: relative; isolation: isolate; overflow: hidden;
+      color: #fff;
+      /* fills the space the artwork doesn't cover; matches the banner's left edge exactly */
+      background: linear-gradient(180deg, #094636 0%, #022720 100%);
+      padding: 44px 0 44px;
+      min-height: clamp(380px, 30vw, 460px);
+      display: flex; align-items: center;
+    }
+    /* Banner is pinned right and sized to the hero's HEIGHT (never stretched to width),
+       so it stays sharp on every screen. Its left edge fades into the green fill. */
+    .hero::before {
+      content: ""; position: absolute; z-index: -2;
+      top: 0; right: 0; bottom: 0; aspect-ratio: 1024 / 434; max-width: 100%;
+      background: url('assets/hero-banner.jpg') right center / cover no-repeat;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+              mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+    }
+    /* readability scrim behind the text */
+    .hero::after {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg, rgba(2,42,32,.92) 0%, rgba(2,42,32,.7) 30%, rgba(2,42,32,.15) 52%, rgba(2,42,32,0) 64%);
+    }
+    .hero-inner { max-width: 1440px; margin: 0 auto; padding: 0 32px; width: 100%; }
+    .hero .eyebrow {
+      font-size: 12px; font-weight: 600; letter-spacing: 1.6px;
+      text-transform: uppercase; color: rgba(110,231,183,.9); margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5.2vw, 54px); font-weight: 700;
+      line-height: 1.06; letter-spacing: -1.4px; margin-bottom: 14px;
+    }
+    .hero h1 em { font-style: normal; color: var(--mint); }
+    .hero p.lead { font-size: 16px; color: rgba(255,255,255,.9); max-width: 470px; margin-bottom: 26px; }
+    .hero .search-card { max-width: 740px; }
+
+    @media (max-width: 760px) {
+      .hero { padding: 30px 0 30px; min-height: 0; }
+      .hero::before { opacity: .55; }
+      .hero::after { background: linear-gradient(180deg, rgba(2,42,32,.78) 0%, rgba(2,42,32,.6) 55%, rgba(2,42,32,.82) 100%); }
+      .hero-inner { padding: 0 16px; }
+      .hero p.lead { font-size: 14.5px; margin-bottom: 20px; }
+    }
+
+    /* ── Featured tournament banner ── */
+    .featured-banner {
+      position: relative; border-radius: var(--radius-lg); overflow: hidden;
+      min-height: 230px; display: flex; align-items: flex-end;
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff; cursor: pointer; margin-top: 28px; box-shadow: var(--shadow-card);
+    }
+    .featured-banner .banner-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; }
+    .featured-banner-content { position: relative; padding: 28px 32px; max-width: 640px; }
+    .featured-tag {
+      display: inline-block; background: rgba(255,255,255,.22); padding: 4px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
+    }
+    .featured-banner-content h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; letter-spacing: -.3px; }
+    .featured-banner-content p { font-size: 14px; opacity: .92; }
+    @media (max-width: 600px) { .featured-banner { min-height: 190px; } .featured-banner-content { padding: 22px 20px; } .featured-banner-content h2 { font-size: 21px; } }
+
+    /* ── Clubs ── */
+    .club-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .club-card {
+      background: var(--surface); border-radius: var(--radius-lg); padding: 16px;
+      box-shadow: var(--shadow-card); cursor: pointer; transition: transform .15s, box-shadow .15s;
+    }
+    .club-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(5,59,46,.14); }
+    .club-top { display: flex; align-items: center; gap: 12px; }
+    .club-logo {
+      width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .club-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .club-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+    .club-city { font-size: 12px; color: var(--muted); margin-top: 1px; }
+    .club-empty { color: var(--muted); font-size: 14px; padding: 20px 0; grid-column: 1 / -1; }
+    .club-empty a { color: var(--green); font-weight: 500; }
+
+    /* ── Submit banner ── */
+    .submit-banner {
+      background: var(--green-light); border: 1px solid #a8e3cd; border-radius: var(--radius-lg);
+      padding: 24px 28px; display: flex; justify-content: space-between; align-items: center;
+      gap: 20px; flex-wrap: wrap; margin-top: 40px;
+    }
+    .submit-banner h3 { font-size: 18px; font-weight: 600; color: var(--green-text); margin-bottom: 4px; }
+    .submit-banner p { font-size: 14px; color: var(--green-dark); }
+    @media (max-width: 600px) { .submit-banner { flex-direction: column; text-align: center; } }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="home">
+  <script src="assets/site.js"></script>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Pakistan's chess tournament hub</p>
+      <h1>Find your next <em>move.</em></h1>
+      <p class="lead">Discover chess tournaments across Pakistan — from local clubs to national championships. Every level. Every city.</p>
+
+      <div class="search-card" id="search">
+        <div class="search-row">
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="search-input" placeholder="Search by name or organizer..." oninput="applyFilters()" aria-label="Search tournaments" />
+          </div>
+          <select id="city-select" onchange="applyFilters()" aria-label="City">
+            <option value="">All cities</option>
+            <option>Islamabad</option>
+            <option>Rawalpindi</option>
+            <option>Lahore</option>
+            <option>Karachi</option>
+            <option>Peshawar</option>
+            <option>Quetta</option>
+            <option>Faisalabad</option>
+            <option>Multan</option>
+            <option>Online</option>
+          </select>
+          <button type="button" onclick="applyFilters()">Search</button>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip active">All</button>
+          <button type="button" class="chip">FIDE rated</button>
+          <button type="button" class="chip">Rapid</button>
+          <button type="button" class="chip">Blitz</button>
+          <button type="button" class="chip">Classical</button>
+          <button type="button" class="chip">Under-18</button>
+          <button type="button" class="chip">Open</button>
+          <button type="button" class="chip">Online</button>
+          <button type="button" class="chip">OTB</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="shell">
+
+    <!-- Featured tournament -->
+    <section id="featured-tournament-section" style="display:none;">
+      <div class="featured-banner" id="featured-banner"></div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 5h3v2a3 3 0 0 1-3 3M8 5H5v2a3 3 0 0 0 3 3"/><path d="M12 13v4M8.5 20h7"/></svg></div>
+        <div><div class="stat-num" id="stat-tournaments">—</div><div class="stat-label">Tournaments listed</div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <div><div class="stat-num" id="stat-cities">—</div><div class="stat-label">Cities covered</div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg></div>
+        <div><div class="stat-num" id="stat-clubs">—</div><div class="stat-label">Clubs on platform</div></div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/><path d="M4 4h8v8H4zM12 12h8v8h-8z" fill="currentColor" stroke="none" opacity=".55"/></svg></div>
+        <div><div class="stat-num" id="stat-total-posted">—</div><div class="stat-label">Tournaments posted (all-time)</div></div>
+      </div>
+    </div>
+
+    <!-- Upcoming tournaments -->
+    <section id="tournaments">
+      <div class="section-head">
+        <div>
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Upcoming Tournaments</h2>
+          <p>Find and register for upcoming chess tournaments across Pakistan.</p>
+        </div>
+      </div>
+      <div class="hc-grid" id="tournament-grid">
+        <p class="state-msg" id="loading-msg">Loading tournaments...</p>
+      </div>
+      <div class="hc-more-wrap" id="upcoming-more" style="display:none;">
+        <a class="hc-pill-btn" href="upcoming.html">View all upcoming tournaments →</a>
+      </div>
+    </section>
+
+    <!-- From the archive -->
+    <section id="archive-strip" style="display:none;">
+      <div class="section-head">
+        <div>
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>From the archive</h2>
+          <p>Recently finished tournaments across Pakistan.</p>
+        </div>
+      </div>
+      <div class="hc-scroller" id="archive-scroller"></div>
+      <div class="hc-more-wrap">
+        <a class="hc-pill-btn" href="previous.html">View full archive →</a>
+      </div>
+    </section>
+
+    <!-- Featured clubs -->
+    <section id="clubs">
+      <div class="section-head">
+        <h2>Featured clubs</h2>
+      </div>
+      <div class="club-grid" id="club-grid">
+        <p class="club-empty" id="club-loading">Loading clubs...</p>
+      </div>
+      <div class="hc-more-wrap">
+        <a class="hc-pill-btn" href="clubs.html">View all clubs →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="sh-footer-slot"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://nflnwkmypkkwoegesxvi.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const POSTER_COLORS = ['#E1F5EE','#E6F1FB','#FAEEDA','#FBEAF0','#EAF3DE','#EEEDFE'];
+    const PIECE_ICONS = ['♟','♛','♜','♞','♝','♚'];
+
+    const I = {
+      cal:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+      pin:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+      globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',
+      users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>',
+      clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+    };
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function formatDate(start, end) {
+      const s = new Date(start);
+      const opts = { month: 'short', day: 'numeric' };
+      if (!end || end === start) return s.toLocaleDateString('en-PK', opts) + ', ' + s.getFullYear();
+      const e = new Date(end);
+      return s.toLocaleDateString('en-PK', opts) + '–' + e.toLocaleDateString('en-PK', opts) + ', ' + s.getFullYear();
+    }
+
+    // Hide placeholder venues like "Not mentioned" / "Not Specified" so cards read cleanly
+    function placeText(t) {
+      const junk = /^(not\s+(mentioned|specified|available)|n\/?a|tbd|tba|other|-+)$/i;
+      const venue = junk.test((t.venue || '').trim()) ? '' : (t.venue || '').trim();
+      const city = (t.city || '').trim();
+      return [venue, city && city !== venue ? city : ''].filter(Boolean).map(esc).join(', ') || 'Location TBA';
+    }
+
+    function renderCard(t, i) { return ChessHub.cardHTML(t, { i: i }); }
+
+    let allTournaments = [];
+    const HOME_LIMIT = 4;          // cards shown before "View all"
+
+    async function loadArchiveStrip() {
+      const today = ChessHub.today();
+      const { data, error } = await sb.from('tournaments').select('*')
+        .eq('approved', true).lte('start_date', today).order('start_date', { ascending: false }).limit(6);
+      if (error || !data || !data.length) return;
+      document.getElementById('archive-scroller').innerHTML =
+        data.map((t, i) => ChessHub.cardHTML(t, { i: i, past: true })).join('');
+      document.getElementById('archive-strip').style.display = 'block';
+      // images change card widths as they load, so start once layout has settled
+      setTimeout(() => ChessHub.autoScroll(document.getElementById('archive-scroller')), 600);
+    }
+
+    async function loadFeaturedTournament() {
+      const section = document.getElementById('featured-tournament-section');
+      const banner  = document.getElementById('featured-banner');
+      const { data, error } = await sb.from('tournaments').select('*')
+        .eq('approved', true).eq('featured', true).limit(1).maybeSingle();
+      if (error || !data) { section.style.display = 'none'; return; }
+
+      const t = data;
+      const dateStr = formatDate(t.start_date, t.end_date);
+      const loc = t.is_online ? `Online · ${esc(t.platform || 'Online')}` : `${esc(t.venue)}, ${esc(t.city)}`;
+      banner.innerHTML = `
+        ${t.poster_url ? `<img src="${esc(t.poster_url)}" class="banner-bg" alt="" />` : ''}
+        <div class="featured-banner-content">
+          <span class="featured-tag">⭐ Featured tournament</span>
+          <h2>${esc(t.name)}</h2>
+          <p>${dateStr} · ${loc}</p>
+        </div>`;
+      banner.onclick = () => { window.location = 'tournament.html?id=' + encodeURIComponent(t.id); };
+      section.style.display = 'block';
+    }
+
+    function updateStats(data) {
+      document.getElementById('stat-tournaments').textContent = data.length;
+      const cities = new Set(data.filter(t => !t.is_online && t.city).map(t => t.city.trim()));
+      document.getElementById('stat-cities').textContent = cities.size || '—';
+    }
+
+    async function loadTotalPostedStat() {
+      const { count, error } = await sb.from('tournaments').select('*', { count: 'exact', head: true }).eq('approved', true);
+      document.getElementById('stat-total-posted').textContent = error ? '—' : (count ?? 0);
+    }
+
+    async function loadClubCount() {
+      const { count, error } = await sb.from('clubs').select('*', { count: 'exact', head: true }).eq('approved', true);
+      document.getElementById('stat-clubs').textContent = error ? '—' : (count ?? 0);
+    }
+
+    async function loadTournaments() {
+      const grid = document.getElementById('tournament-grid');
+      const today = ChessHub.today();
+      const { data, error } = await sb.from('tournaments').select('*')
+        .eq('approved', true).gt('start_date', today).order('start_date', { ascending: true });
+
+      if (error) {
+        grid.innerHTML = '<p class="state-msg">Could not load tournaments. Please try again later.</p>';
+        return;
+      }
+      // Hide tournaments whose registration deadline has passed
+      allTournaments = (data || []).filter(t => !t.reg_deadline || t.reg_deadline >= today);
+      renderFiltered();
+      updateStats(allTournaments);
+    }
+
+    function activeChip() {
+      return document.querySelector('#chips .chip.active')?.textContent.trim() || 'All';
+    }
+
+    function applyFilters() { renderFiltered(); }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('city-select').value = '';
+      setChip(document.querySelector('#chips .chip'));
+      document.getElementById('tournaments').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderFiltered() {
+      const grid  = document.getElementById('tournament-grid');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+      const city  = document.getElementById('city-select').value.toLowerCase();
+      const tag   = activeChip();
+
+      const filtered = allTournaments.filter(t => {
+        const matchSearch = !query ||
+          (t.name && t.name.toLowerCase().includes(query)) ||
+          (t.organizer && t.organizer.toLowerCase().includes(query));
+
+        const matchCity = !city || (city === 'online' ? t.is_online : t.city && t.city.toLowerCase() === city);
+
+        const fmt = (t.format || '').toLowerCase();
+        const elig = (t.eligibility || '').toLowerCase();
+        let matchTag = true;
+        if (tag === 'FIDE rated')      matchTag = !!t.fide_rated;
+        else if (tag === 'Rapid')      matchTag = fmt.includes('rapid');
+        else if (tag === 'Blitz')      matchTag = fmt.includes('blitz');
+        else if (tag === 'Classical')  matchTag = fmt.includes('classical');
+        else if (tag === 'Under-18')   matchTag = elig.includes('under-18');
+        else if (tag === 'Open')       matchTag = elig.includes('open');
+        else if (tag === 'Online')     matchTag = !!t.is_online;
+        else if (tag === 'OTB')        matchTag = !t.is_online;
+
+        return matchSearch && matchCity && matchTag;
+      });
+
+      const more = document.getElementById('upcoming-more');
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p class="state-msg">No tournaments match your search. <a href="submit.html">Post one?</a></p>';
+        more.style.display = 'none';
+        return;
+      }
+      const filtering = query || city || tag !== 'All';
+      const list = filtering ? filtered : filtered.slice(0, HOME_LIMIT);
+      grid.innerHTML = list.map((t, i) => renderCard(t, i)).join('');
+      more.style.display = list.length < filtered.length ? 'block' : 'none';
+    }
+
+    function setChip(el) {
+      document.querySelectorAll('#chips .chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      applyFilters();
+    }
+    document.getElementById('chips').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (chip) setChip(chip);
+    });
+
+    /* ── Clubs ── */
+    function renderClubCard(c, i) {
+      const color = POSTER_COLORS[i % POSTER_COLORS.length];
+      const logo = c.logo_url
+        ? `<div class="club-logo"><img src="${esc(c.logo_url)}" alt="${esc(c.name)} logo" /></div>`
+        : `<div class="club-logo" style="background:${color}">♞</div>`;
+      return `
+        <div class="club-card" onclick="window.location='club.html?id=${encodeURIComponent(c.id)}'">
+          <div class="club-top">
+            ${logo}
+            <div>
+              <div class="club-name">${esc(c.name)}</div>
+              ${c.city ? `<div class="club-city">${esc(c.city)}</div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    async function loadClubs() {
+      const grid = document.getElementById('club-grid');
+      const { data, error } = await sb.from('clubs').select('*').eq('approved', true)
+        .order('created_at', { ascending: false }).limit(6);
+      if (error || !data || data.length === 0) {
+        grid.innerHTML = '<p class="club-empty">No clubs featured yet. <a href="submit.html?mode=club">Be the first to add yours →</a></p>';
+        return;
+      }
+      grid.innerHTML = data.map((c, i) => renderClubCard(c, i)).join('');
+    }
+
+    loadTournaments();
+    loadFeaturedTournament();
+    loadArchiveStrip();
+    loadClubs();
+    loadClubCount();
+    loadTotalPostedStat();
+  </script>
+</body>
+</html>

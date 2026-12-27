@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Club Network — ChessHub Pakistan</title>
+  <meta name="description" content="Every chess club connected through ChessHub Pakistan, shown as a living network." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; color: #1a1a1a; font-size: 16px; line-height: 1.6; background: var(--bg); }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1060px; margin: -26px auto 0; padding: 0 20px 70px; position: relative; z-index: 2; }
+
+    .net { position: relative; border-radius: 22px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #0d6a52 0%, #06382d 62%, #042a21 100%); box-shadow: 0 18px 50px rgba(3,40,31,.35); border: 1px solid rgba(255,255,255,.08); }
+    .net-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 22px 0; font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 600; position: relative; z-index: 3; }
+    .net-top .l { color: #cfeee1; display: flex; align-items: center; gap: 8px; }
+    .net-top .l i { width: 8px; height: 8px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 0 4px rgba(110,231,183,.2); }
+    .net-top .r { color: #6ee7b7; }
+    .stage { position: relative; height: 560px; margin: 10px 14px 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.025); overflow: hidden; }
+    .stage::before { content: ''; position: absolute; inset: 0; opacity: .05; background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0/64px 64px; }
+    .piece { position: absolute; color: #fff; opacity: .07; font-size: 96px; line-height: 1; pointer-events: none; user-select: none; }
+    svg#web { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .edge { stroke: rgba(160,235,205,.28); stroke-width: 1.2; fill: none; }
+    .edge.link { stroke-dasharray: 3 6; stroke: rgba(160,235,205,.22); }
+    .edge.hot { stroke: rgba(110,231,183,.9); stroke-width: 1.8; stroke-dasharray: none; }
+    .node { cursor: pointer; outline: none; }
+    .node .halo { fill: rgba(110,231,183,.14); transition: r .2s, fill .2s; }
+    .node .disc { fill: #0c5a46; stroke: rgba(160,235,205,.7); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+    .node:hover .disc, .node:focus-visible .disc, .node.sel .disc { fill: #13896b; stroke: #bff5dd; }
+    .node.sel .halo, .node:hover .halo { fill: rgba(110,231,183,.3); }
+    .node text { fill: #e8fbf3; font-size: 11.5px; font-weight: 600; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(3,36,28,.9); stroke-width: 3px; }
+    .node text.glyph { fill: #fff; stroke: none; font-size: 26px; font-weight: 400; }
+    .node .sub { fill: #9fd9c3; font-size: 10px; font-weight: 500; }
+    .hub .disc { fill: #17a07d; stroke: #d5ffee; stroke-width: 2; }
+    .hub .halo { fill: rgba(110,231,183,.18); }
+
+    .info { position: absolute; left: 22px; bottom: 22px; width: min(340px, calc(100% - 44px)); background: #fff; border-radius: 14px; padding: 16px 18px; box-shadow: 0 14px 34px rgba(0,0,0,.3); z-index: 4; display: none; }
+    .info.show { display: block; }
+    .info.right { left: auto; right: 22px; }
+    .info .tag { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 600; color: var(--green-text); }
+    .info h3 { font-size: 18px; margin: 4px 0 2px; color: #0f2a22; }
+    .info p { font-size: 13px; color: #4a5751; }
+    .info p.cnt { margin-top: 6px; font-weight: 600; color: #0b6b54; }
+    .info a { display: inline-block; margin-top: 10px; background: var(--green); color: #fff; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 9px; }
+    .info button { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 20px; color: #7a8a83; cursor: pointer; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 0 22px 16px; font-size: 11.5px; color: #9fd9c3; }
+    .legend span::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 7px; }
+    .legend .a::before { width: 18px; border-top: 1.5px dashed rgba(160,235,205,.6); }
+    .legend .b::before { width: 9px; height: 9px; border-radius: 50%; background: #6ee7b7; }
+    .state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #cfeee1; padding: 30px; z-index: 5; }
+    .state a { color: #6ee7b7; text-decoration: underline; }
+
+    .why { margin-top: 40px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 40px; }
+    .kicker { display: flex; align-items: center; gap: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; color: var(--green-text); }
+    .kicker::before { content: ''; width: 26px; height: 1.5px; background: currentColor; }
+    .why h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; letter-spacing: -1px; margin-top: 12px; color: #0f2a22; }
+    .why h2 em { font-style: normal; color: var(--green); }
+    .pts { display: grid; gap: 12px; }
+    .pt { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+    .pt strong { display: block; color: var(--green-text); font-size: 15px; }
+    .pt span { font-size: 13.5px; color: var(--muted); }
+    .cta { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--green-light); border: 1px solid #a8e3cd; border-radius: 18px; padding: 24px 30px; }
+    .cta h4 { font-size: 17px; color: #0f2a22; } .cta p { font-size: 14px; color: #3d4a45; }
+    .cta a { background: var(--green); color: #fff; font-weight: 600; font-size: 14px; padding: 11px 18px; border-radius: 10px; }
+    html[data-theme="dark"] .why h2, html[data-theme="dark"] .cta h4 { color: #eaf6f0; }
+    html[data-theme="dark"] .cta { background: #12241e; border-color: #24493c; }
+    html[data-theme="dark"] .cta p { color: #a9bdb4; }
+    html[data-theme="dark"] .kicker { color: #6ee7b7; }
+
+    @media (max-width: 760px) {
+      .stage { height: 520px; margin: 8px 8px 10px; }
+      .why { grid-template-columns: 1fr; gap: 20px; }
+      .net-top { padding: 14px 16px 0; }
+      .net-top .r { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="network">
+  <script src="assets/site.js"></script>
+
+  <section class="page-hero" style="padding-bottom:64px">
+    <p class="eyebrow">Our goal</p>
+    <h1>Every chess club in Pakistan, <em>connected</em></h1>
+    <p class="lead">Each node is a club on ChessHub. Select one to explore it. The more clubs join, the stronger the web gets.</p>
+  </section>
+
+  <main class="wrap">
+    <section class="net" aria-label="Network of chess clubs on ChessHub">
+      <div class="net-top"><span class="l"><i></i>The network · Pakistan</span><span class="r" id="count">Loading clubs…</span></div>
+      <div class="stage" id="stage">
+        <span class="piece" style="left:11%;top:10%">♞</span>
+        <span class="piece" style="right:9%;top:46%;font-size:130px">♝</span>
+        <span class="piece" style="left:46%;bottom:6%;font-size:110px">♜</span>
+        <span class="piece" style="right:24%;top:6%;font-size:70px">♟</span>
+        <svg id="web" aria-hidden="false"></svg>
+        <div class="state" id="state">Loading the network…</div>
+        <div class="info" id="info" role="dialog" aria-live="polite">
+          <button type="button" id="info-x" aria-label="Close">×</button>
+          <div class="tag"><span id="i-tag">Club</span></div>
+          <h3 id="i-name"></h3><p id="i-city"></p><p class="cnt" id="i-count"></p>
+          <a id="i-link" href="#">View club →</a>
+        </div>
+      </div>
+      <div class="legend"><span class="a">Connected through ChessHub</span><span class="b">Club on the platform</span></div>
+    </section>
+
+    <section class="why">
+      <div><span class="kicker">Why connect?</span><h2>Strong clubs. <em>Stronger together.</em></h2></div>
+      <div class="pts">
+        <div class="pt"><strong>Share tournaments</strong><span>A tournament posted by one club reaches players in every city.</span></div>
+        <div class="pt"><strong>Welcome new players</strong><span>Newcomers find the club nearest to them in one search.</span></div>
+        <div class="pt"><strong>Grow the game</strong><span>Clubs learn from each other, and the whole community improves.</span></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div><h4>Run a chess club?</h4><p>Add it to ChessHub and become a node in the network.</p></div>
+      <a href="submit.html?mode=club">Add your club →</a>
+    </section>
+  </main>
+
+  <div id="sh-footer-slot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const sb = window.supabase.createClient('https://nflnwkmypkkwoegesxvi.supabase.co', 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq');
+  const NS = 'http://www.w3.org/2000/svg';
+  const CITY = { islamabad:[33.68,73.05], rawalpindi:[33.57,73.02], lahore:[31.52,74.36], karachi:[24.86,67.0], peshawar:[34.02,71.52],
+    quetta:[30.18,66.98], faisalabad:[31.45,73.14], multan:[30.16,71.52], sialkot:[32.49,74.52], gujranwala:[32.16,74.19],
+    hyderabad:[25.39,68.37], abbottabad:[34.15,73.21], sargodha:[32.08,72.67], bahawalpur:[29.4,71.68], sukkur:[27.7,68.86],
+    gilgit:[35.92,74.31], muzaffarabad:[34.37,73.47], mardan:[34.2,72.04], swat:[34.77,72.36], gwadar:[25.12,62.32] };
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let counts = {}, total = 0, clubs = [], nodes = [], edges = [], W = 0, H = 0, selected = null, raf = null;
+  const svg = document.getElementById('web'), stage = document.getElementById('stage');
+
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const short = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+
+  // Pakistan lies roughly between lat 23.5–37 and lng 61–77.5; project into the stage, then relax overlaps
+  function project(lat, lng) {
+    const px = 70, py = 60;
+    return [px + (lng - 61) / (77.5 - 61) * (W - 2 * px), py + (37 - lat) / (37 - 23.5) * (H - 2 * py)];
+  }
+
+  function layout() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    const hub = nodes[0];
+    hub.x = W / 2; hub.y = H / 2; hub.r = 34;
+    const others = nodes.slice(1);
+    // Clubs sit on rings around the hub. Their order follows the map (angle around the centre of Pakistan),
+    // so neighbouring cities stay neighbours, but spacing is even so names never collide.
+    const ang = n => { const c = CITY[(n.club.city || '').toLowerCase().trim()] || [30.4 + (n.i % 5) - 2, 69.5 + (n.i % 7) - 3]; return Math.atan2(c[0] - 30.4, c[1] - 69.5); };
+    const order = others.slice().sort((a, b) => ang(b) - ang(a));
+    const rx = W / 2 - 74, ry = H / 2 - 76, many = order.length > 6;
+    order.forEach((n, k) => {
+      const ring = many ? (k % 2 === 0 ? 1 : 0.6) : 1;
+      const a = -Math.PI / 2 + (k / order.length) * Math.PI * 2 + (many && k % 2 ? 0.08 : 0);
+      n.tx = W / 2 + Math.cos(a) * rx * ring; n.ty = H / 2 + Math.sin(a) * ry * ring;
+      n.x = n.tx; n.y = n.ty; n.r = 26; n.ph = (n.i * 2.399) % 6.283; n.amp = 5 + (n.i % 4) * 2;
+    });
+    // relax: push apart, stay near the city, keep clear of the hub and edges
+    for (let it = 0; it < 260; it++) {
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+        const min = a.r + b.r + 38;
+        if (d < min) {
+          const f = (min - d) / 2 / d;
+          if (i !== 0) { a.x -= dx * f; a.y -= dy * f; }
+          b.x += dx * f; b.y += dy * f;
+        }
+      }
+      others.forEach(n => {
+        n.x += (n.tx - n.x) * 0.02;  n.y += (n.ty - n.y) * 0.02;
+        n.x = Math.max(44, Math.min(W - 44, n.x)); n.y = Math.max(46, Math.min(H - 56, n.y));
+      });
+    }
+    nodes.forEach(n => { n.bx = n.x; n.by = n.y; });
+    // every club joins the hub; each club also links to its nearest neighbour
+    edges.forEach(e => e.line.remove()); edges = [];
+    const g = svg.querySelector('g.edges');
+    const have = new Set();
+    function addEdge(a, b, cls) {
+      const k = a.i + '-' + b.i; if (have.has(k)) return; have.add(k); have.add(b.i + '-' + a.i);
+      edges.push({ a: a, b: b, line: el('path', { class: 'edge ' + cls }, g) });
+    }
+    others.forEach(n => addEdge(hub, n, ''));
+    others.forEach(n => {
+      let best = null, bd = 1e9;
+      others.forEach(m => { if (m !== n) { const d = Math.hypot(m.bx - n.bx, m.by - n.by); if (d < bd) { bd = d; best = m; } } });
+      if (best) addEdge(n, best, 'link');
+    });
+  }
+
+  function build() {
+    svg.innerHTML = '';
+    el('g', { class: 'edges' }, svg);
+    const gn = el('g', { class: 'nodes' }, svg);
+    nodes = [];
+    const mk = (club, hub, i) => {
+      const r = hub ? 34 : 26;
+      const g = el('g', { class: 'node' + (hub ? ' hub' : ''), tabindex: 0, role: 'button', 'aria-label': hub ? 'ChessHub' : club.name + (club.city ? ', ' + club.city : '') }, gn);
+      const halo = el('circle', { class: 'halo', r: r + 10 }, g);
+      el('circle', { class: 'disc', r: r }, g);
+      if (!hub && club.logo_url) {
+        const id = 'clip' + i;
+        const cp = el('clipPath', { id: id }, g); el('circle', { r: r - 3 }, cp);
+        el('image', { href: club.logo_url, x: -(r - 3), y: -(r - 3), width: (r - 3) * 2, height: (r - 3) * 2, 'clip-path': 'url(#' + id + ')', preserveAspectRatio: 'xMidYMid slice' }, g);
+      } else {
+        const gl = el('text', { class: 'glyph', dy: '.36em', style: 'font-size:' + Math.round(r * 1.15) + 'px' }, g); gl.textContent = '\u265E';
+      }
+      const t = el('text', { y: r + 16 }, g); t.textContent = hub ? 'ChessHub' : short(club.name, stage.clientWidth < 520 ? 14 : 18);
+      const n = { i: i, club: club, hub: hub, g: g, r: r, x: 0, y: 0 };
+      const pick = () => select(n);
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      nodes.push(n);
+    };
+    mk({ name: 'ChessHub' }, true, 0);
+    clubs.forEach((c, i) => mk(c, false, i + 1));
+    layout();
+  }
+
+  function select(n) {
+    selected = n;
+    nodes.forEach(x => x.g.classList.toggle('sel', x === n));
+    edges.forEach(e => e.line.classList.toggle('hot', e.a === n || e.b === n));
+    const info = document.getElementById('info');
+    if (n.hub) {
+      document.getElementById('i-tag').textContent = 'The hub';
+      document.getElementById('i-name').textContent = 'ChessHub Pakistan';
+      document.getElementById('i-city').textContent = clubs.length + (clubs.length === 1 ? ' club is' : ' clubs are') + ' connected so far.';
+      document.getElementById('i-count').textContent = total + (total === 1 ? ' tournament' : ' tournaments') + ' posted by these clubs';
+      document.getElementById('i-link').href = 'clubs.html'; document.getElementById('i-link').textContent = 'Browse all clubs →';
+    } else {
+      document.getElementById('i-tag').textContent = 'Club';
+      document.getElementById('i-name').textContent = n.club.name;
+      document.getElementById('i-city').textContent = n.club.city || 'Pakistan';
+      const c = counts[String(n.club.id)] || 0;
+      document.getElementById('i-count').textContent = c + (c === 1 ? ' tournament' : ' tournaments') + ' posted';
+      document.getElementById('i-link').href = 'club.html?id=' + encodeURIComponent(n.club.id); document.getElementById('i-link').textContent = 'View club →';
+    }
+    // put the card in whichever bottom corner hides fewer nodes
+    const hidden = left => nodes.filter(m => (left ? m.bx < 380 : m.bx > W - 380) && m.by > H - 190).length;
+    info.classList.toggle('right', hidden(false) < hidden(true) || (hidden(false) === hidden(true) && n.bx < W / 2));
+    info.classList.add('show');
+  }
+  document.getElementById('info-x').addEventListener('click', () => {
+    selected = null; document.getElementById('info').classList.remove('show');
+    nodes.forEach(x => x.g.classList.remove('sel')); edges.forEach(e => e.line.classList.remove('hot'));
+  });
+
+  function frame(ts) {
+    const t = ts / 1000;
+    nodes.forEach(n => {
+      if (n.hub) { n.x = n.bx; n.y = n.by; }
+      else if (reduce) { n.x = n.bx; n.y = n.by; }
+      else { n.x = n.bx + Math.sin(t * 0.7 + n.ph) * n.amp; n.y = n.by + Math.cos(t * 0.55 + n.ph * 1.3) * n.amp; }
+      n.g.setAttribute('transform', 'translate(' + n.x.toFixed(1) + ' ' + n.y.toFixed(1) + ')');
+    });
+    edges.forEach(e => {
+      const mx = (e.a.x + e.b.x) / 2, my = (e.a.y + e.b.y) / 2, dx = e.b.x - e.a.x, dy = e.b.y - e.a.y;
+      const k = 0.12;   // gentle curve
+      e.line.setAttribute('d', 'M' + e.a.x.toFixed(1) + ' ' + e.a.y.toFixed(1) + ' Q' + (mx - dy * k).toFixed(1) + ' ' + (my + dx * k).toFixed(1) + ' ' + e.b.x.toFixed(1) + ' ' + e.b.y.toFixed(1));
+    });
+    raf = requestAnimationFrame(frame);
+  }
+
+  async function init() {
+    const state = document.getElementById('state');
+    const { data, error } = await sb.from('clubs').select('id,name,city,logo_url').eq('approved', true).order('created_at', { ascending: true });
+    if (error) { state.textContent = 'Could not load the network. Please try again later.'; document.getElementById('count').textContent = ''; return; }
+    clubs = data || [];
+    // tournaments posted per club (counted from the public tournament list)
+    try {
+      const tr = await sb.from('tournaments').select('club_id').eq('approved', true);
+      (tr.data || []).forEach(t => { if (t.club_id != null && t.club_id !== '') counts[String(t.club_id)] = (counts[String(t.club_id)] || 0) + 1; });
+    } catch (e) {}
+    total = clubs.reduce((a, c) => a + (counts[String(c.id)] || 0), 0);
+    const cities = new Set(clubs.map(c => (c.city || '').toLowerCase()).filter(Boolean));
+    document.getElementById('count').textContent = clubs.length + (clubs.length === 1 ? ' club' : ' clubs') + ' · ' + cities.size + (cities.size === 1 ? ' city' : ' cities');
+    if (!clubs.length) { state.innerHTML = '<div>No clubs have joined yet.<br><a href="submit.html?mode=club">Be the first to add yours</a></div>'; return; }
+    state.style.display = 'none';
+    build();
+    raf = requestAnimationFrame(frame);
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (stage.clientWidth !== W) layout(); }, 150); });
+  }
+  init();
+</script>
+</body>
+</html>

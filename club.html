@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Club — ChessHub Pakistan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; background: #f4f7f5; color: #1a1a1a; font-size: 16px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    :root {
+      --green: #1D9E75; --green-dark: #0F6E56; --green-light: #E1F5EE; --green-text: #085041;
+      --border: rgba(0,0,0,0.10); --surface: #ffffff; --bg: #f4f7f5; --muted: #667; 
+      --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px;
+      --shadow-card: 0 1px 2px rgba(5,59,46,.06), 0 6px 20px rgba(5,59,46,.07);
+    }
+    .page { max-width: 980px; margin: 0 auto; padding: 32px 24px 64px; }
+    .state-msg { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 15px; }
+    svg { display: block; }
+
+    /* ── Club header ── */
+    .club-header { display: flex; gap: 20px; align-items: center; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 24px; }
+    .club-logo { width: 84px; height: 84px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; overflow: hidden; background: var(--green-light); }
+    .club-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .club-name { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; }
+    .club-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .club-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .club-meta svg { width: 15px; height: 15px; }
+    .club-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .club-link { font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; }
+    .club-link svg { width: 16px; height: 16px; }
+    .club-link-insta { background: #FBEAF0; color: #9B2B5E; }
+    .club-link-whatsapp { background: var(--green-light); color: var(--green-text); }
+    .club-link-chesscom { background: #E6F1FB; color: #0C447C; }
+    .club-link-contact { background: #f1f4f2; color: #1a1a1a; }
+    .edit-club-btn { flex-shrink: 0; align-self: flex-start; display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; border: 1px solid var(--green); color: var(--green-text); background: var(--green-light); }
+    .edit-club-btn:hover { background: #cdeee1; }
+    .edit-club-btn svg { width: 15px; height: 15px; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; gap: 6px; margin: 22px 0 20px; overflow-x: auto; padding-bottom: 2px; border-bottom: 1px solid var(--border); }
+    .tab { border: 0; background: transparent; padding: 11px 18px; font-size: 14.5px; font-weight: 500; color: #55605b; cursor: pointer; white-space: nowrap; border-bottom: 3px solid transparent; margin-bottom: -1px; display: inline-flex; align-items: center; gap: 8px; }
+    .tab svg { width: 17px; height: 17px; }
+    .tab:hover { color: var(--green-dark); }
+    .tab.on { color: var(--green-dark); border-bottom-color: var(--green); font-weight: 600; }
+    .pane { display: none; }
+    .pane.on { display: block; }
+
+    .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 24px; }
+    .card + .card { margin-top: 16px; }
+    .card h3 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .desc { font-size: 15px; color: #333; white-space: pre-line; }
+    .muted { color: var(--muted); }
+    .sub-title { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
+
+    /* ── Segmented controls / filters ── */
+    .seg { display: inline-flex; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button { border: 0; background: transparent; font-size: 13.5px; font-weight: 500; padding: 7px 16px; border-radius: 999px; cursor: pointer; color: #444; }
+    .seg button.on { background: var(--green); color: #fff; }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+    .bar input[type=search], .bar select, .mg-form input, .mg-form select, .mg-form textarea { font: inherit; font-size: 14px; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+    .bar input[type=search] { flex: 1; min-width: 200px; border-radius: 999px; }
+
+    /* ── Podium (same as FIDE rankings) ── */
+    .podium-title { text-align: center; font-size: 19px; font-weight: 600; margin: 34px 0 26px; color: #14201c; }
+    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: end; max-width: 760px; margin: 0 auto 32px; }
+    .pcard { position: relative; background: var(--surface); border-radius: var(--radius-lg); padding: 26px 14px 20px; text-align: center; box-shadow: var(--shadow-card); border: 1px solid rgba(0,0,0,.05); min-width: 0; }
+    .pcard.first { padding: 34px 16px 26px; transform: translateY(-14px); border: 2px solid var(--green); box-shadow: 0 14px 34px rgba(18,135,106,.26); }
+    .pcard .prank { position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; background: #eef3f0; color: #34433d; border: 1px solid rgba(0,0,0,.06); }
+    .pcard .crown { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; background: #f6c445; color: #4a3500; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.18); white-space: nowrap; }
+    .pcard .crown svg { width: 14px; height: 14px; }
+    .avatar { width: 68px; height: 68px; margin: 4px auto 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 20px; border: 4px solid #eaf3ee; }
+    .pcard.first .avatar { width: 84px; height: 84px; font-size: 25px; }
+    .pcard h3 { font-size: 15.5px; font-weight: 600; line-height: 1.3; margin: 0 0 4px; overflow-wrap: anywhere; }
+    .pcard h3 a:hover { color: var(--green); }
+    .pcard .prating { font-size: 30px; font-weight: 700; line-height: 1.15; color: #14201c; }
+    .pcard.first .prating { font-size: 38px; color: var(--green-dark); }
+    .pcard .plabel { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Table (same as FIDE rankings) ── */
+    .rk-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+    .rk-scroll { overflow-x: auto; }
+    table.rk { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    .rk thead th { background: var(--green-light); color: var(--green-text); font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; padding: 14px 18px; border-bottom: 1px solid #c8e8da; white-space: nowrap; }
+    .rk td { padding: 12px 18px; border-bottom: 1px solid #edf1ef; vertical-align: middle; }
+    .rk tbody tr:last-child td { border-bottom: 0; }
+    .rk tbody tr:nth-child(even) { background: #fafcfb; }
+    .rk tbody tr:hover { background: #f0f8f4; }
+    .rk tbody tr.top3 { background: #eef9f3; }
+    .rk .c { text-align: center; } .rk .r { text-align: right; }
+    .rk .rkh { width: 64px; }
+    .rk .rankcell span { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; border-radius: 50%; font-weight: 700; font-size: 13px; color: #34433d; }
+    .rk tr.top3 .rankcell span { background: #c9ead9; color: var(--green-text); }
+    .pl { display: flex; align-items: center; gap: 12px; min-width: 170px; }
+    .pl .av { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .pl a, .pl b { font-weight: 600; color: #14201c; }
+    .pl a:hover { color: var(--green); text-decoration: underline; }
+    .fid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+    .rk td.num { font-variant-numeric: tabular-nums; color: #3b4944; }
+    .rk td.hl, .rk th.hl { background: rgba(18,135,106,.08); }
+    .rk td.hl { font-weight: 700; color: var(--green-text); font-size: 15px; }
+    .rk th.hl { background: #cdebdc; }
+    .dash { color: #aab4af; }
+    .ext { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); }
+    .ext:hover { background: var(--green); border-color: var(--green); color: #fff; }
+    .ext svg { width: 15px; height: 15px; }
+    .rk-empty { padding: 48px 20px; text-align: center; color: var(--muted); }
+    .more-wrap { text-align: center; margin: 18px 0 4px; }
+    .pill-btn { border: 1px solid var(--green); background: #fff; color: var(--green-text); font-size: 14px; font-weight: 600; padding: 9px 22px; border-radius: 999px; cursor: pointer; }
+    .pill-btn:hover { background: var(--green); color: #fff; }
+
+    /* ── Manage ── */
+    .mg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 640px) { .mg-grid { grid-template-columns: 1fr; } }
+    .mg-card { display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--surface); border: 1px solid transparent; border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 22px; cursor: pointer; transition: transform .15s, border-color .15s; color: inherit; }
+    .mg-card:hover { transform: translateY(-2px); border-color: var(--green); }
+    .mg-ico { width: 44px; height: 44px; border-radius: 12px; background: var(--green-light); color: var(--green-dark); display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+    .mg-ico svg { width: 22px; height: 22px; }
+    .mg-card b { font-size: 16px; }
+    .mg-card span.d { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .back-link { border: 0; background: transparent; color: var(--green-dark); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 14px; padding: 0; }
+    .mg-form { display: flex; flex-direction: column; gap: 10px; }
+    .mg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mg-btn { font-size: 13.5px; font-weight: 600; padding: 9px 18px; border-radius: var(--radius-sm); border: 1px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+    .mg-btn.ghost { background: #fff; color: var(--green-text); }
+    .mg-btn.danger { border-color: #c0392b; background: #fff; color: #c0392b; padding: 5px 12px; }
+    .mg-list { max-height: 460px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md); margin-top: 12px; }
+    .mg-m { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #edf1ef; font-size: 14px; }
+    .mg-m:last-child { border-bottom: 0; }
+    .mg-score { display: grid; grid-template-columns: 1fr 100px 100px; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .mg-score input { width: 100%; }
+    .mg-hint { font-size: 13px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      .club-header { flex-direction: column; text-align: center; align-items: center; }
+      .club-meta, .club-links { justify-content: center; }
+      .edit-club-btn { align-self: center; }
+      .page { padding: 20px 16px 48px; }
+      .podium { grid-template-columns: 1fr; gap: 14px; }
+      .pcard.first { transform: none; order: -1; }
+      .rk td, .rk thead th { padding: 11px 12px; }
+      .mg-score { grid-template-columns: 1fr 80px 80px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body>
+  <script src="assets/site.js"></script>
+
+<div class="page" id="page-content">
+  <div class="state-msg">Loading club...</div>
+</div>
+
+<div id="sh-footer-slot"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://nflnwkmypkkwoegesxvi.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  // icons are bundled here so this page does not depend on which site.js version is deployed
+  (function(){
+  function svg(path, extra) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '>' + path + '</svg>';
+  }
+  var SITE_ICONS = {
+    user:    svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+    menu:    svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+    close:   svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    chevron: svg('<path d="m6 9 6 6 6-6"/>'),
+    mail:    svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    phone:   svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+    pin:     svg('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    cal:     svg('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    globe:   svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),
+    clock:   svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    coin:    svg('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.2c-.6-.8-1.6-1.2-2.6-1.2-1.4 0-2.4.8-2.4 1.9 0 2.7 5 1.4 5 4.2 0 1.1-1.1 2-2.6 2-1.1 0-2.2-.5-2.8-1.3M12 6.5V8m0 8v1.5"/>'),
+    expand:  svg('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'),
+    // features dropdown
+    f_home:    svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+    f_archive: svg('<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>'),
+    f_clubs:   svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.5M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>'),
+    f_rank:    svg('<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M16 5h3v2a3 3 0 0 1-3 3M8 5H5v2a3 3 0 0 0 3 3"/><path d="M12 13v4M8.5 20h7"/>'),
+    f_swiss:   svg('<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>'),
+    f_post:    svg('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+    f_clubpost:svg('<path d="M5 21V4M5 4h11l-1.5 4L16 12H5"/>'),
+    f_about:   svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+    // social (filled brand-ish glyphs)
+    chesscom:  svg('<circle cx="12" cy="6.5" r="3"/><path d="M9.5 21h5M10 21c0-3.2.4-5.2 2-6.3-1.7 0-2.7-.9-2.7-1.7h5.4c0 .8-1 1.7-2.7 1.7 1.6 1.1 2 3.1 2 6.3"/>'),
+    link:      svg('<path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>'),
+    instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    linkedin:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 3H3.6A.6.6 0 0 0 3 3.6v16.8a.6.6 0 0 0 .6.6h16.8a.6.6 0 0 0 .6-.6V3.6a.6.6 0 0 0-.6-.6zM8.3 18H5.6V9.7h2.7V18zM7 8.5a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zM18.4 18h-2.7v-4c0-1 0-2.2-1.4-2.2s-1.6 1-1.6 2.1V18H10V9.7h2.6v1.1a2.8 2.8 0 0 1 2.5-1.4c2.7 0 3.2 1.8 3.2 4.1V18z"/></svg>',
+    whatsapp:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3a.5.5 0 0 0 0-.5c-.1-.1-.6-1.4-.8-1.9s-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.900 11.900 0 0 0 4.6 4.100c1.700.7 2.400.8 3.200.700a2.700 2.700 0 0 0 1.800-1.300 2.200 2.200 0 0 0 .2-1.300c-.1-.1-.2-.2-.5-.3z"/></svg>'
+  };
+  window.__IC = SITE_ICONS; })();
+  const IC = new Proxy(window.__IC, { get: (t, k) => t[k] || '' });
+  const ADMIN_EMAIL = 'shafaysami16@gmail.com';
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  const ICO = {
+    edit: svg('<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>'),
+    crown: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>',
+    ext: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+    about: IC.f_about, rank: IC.f_rank, trophy: IC.f_archive, swiss: IC.f_swiss, members: IC.f_clubs, plus: IC.f_post, gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>')
+  };
+  const COLORS = ['#2d5a4c', '#5b4672', '#8a3b5c', '#1d5fa8', '#7a5c00', '#0d7a5f', '#a1305f', '#3b6f9c'];
+  const bgOf = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+  const initialsOf = s => String(s).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '♞';
+  const clean = v => (v || '').trim();
+  const monthKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  const monthLabel = k => new Date(k + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+  const S = { club: null, manager: false, tab: 'overview', mg: 'home' };
+  const RK = { type: 'arena', period: 'month', month: monthKey(new Date()), fmt: '', ccFmt: 'blitz', q: '', rows: [], months: [], cc: {}, members: [], shown: 25 };
+  const PAGE = 25;
+
+  /* ════════════ LOAD & SHELL ════════════ */
+  async function load() {
+    const id = new URLSearchParams(location.search).get('id');
+    const box = document.getElementById('page-content');
+    if (!id) { box.innerHTML = '<div class="state-msg">No club specified. <a href="clubs.html" style="color:var(--green)">Browse clubs</a></div>'; return; }
+    const { data: club, error } = await sb.from('clubs').select('*').eq('id', id).single();
+    if (error || !club) { box.innerHTML = '<div class="state-msg">Club not found. <a href="clubs.html" style="color:var(--green)">Browse clubs</a></div>'; return; }
+    S.club = club;
+    document.title = club.name + ' — ChessHub Pakistan';
+
+    const { data: { session } } = await sb.auth.getSession();
+    const u = session && session.user;
+    S.owner = !!(u && (u.id === club.user_id || (u.email || '').toLowerCase() === ADMIN_EMAIL));
+    S.manager = S.owner;
+    if (u && !S.owner) {
+      const { data: mrow } = await sb.from('club_managers').select('id').eq('club_id', club.id).ilike('email', u.email || '').limit(1);
+      S.manager = !!(mrow && mrow.length);
+    }
+
+    const founders = (club.founders || []).filter(Boolean);
+    const links = [];
+    if (club.instagram_url) links.push(`<a href="${esc(club.instagram_url)}" target="_blank" rel="noopener" class="club-link club-link-insta">${IC.instagram}Instagram</a>`);
+    if (club.whatsapp_link) links.push(`<a href="${esc(club.whatsapp_link)}" target="_blank" rel="noopener" class="club-link club-link-whatsapp">${IC.whatsapp}WhatsApp</a>`);
+    if (club.chess_com_club) links.push(`<a href="https://www.chess.com/club/${encodeURIComponent(club.chess_com_club)}" target="_blank" rel="noopener" class="club-link club-link-chesscom">${IC.chesscom}Chess.com</a>`);
+    if (club.contact_phone) links.push(`<a href="https://wa.me/${club.contact_phone.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener" class="club-link club-link-contact">${IC.phone}Contact ${esc(club.contact_name || '')}</a>`);
+
+    const tabs = [['overview', 'About', ICO.about], ['rankings', 'Rankings', ICO.rank], ['tournaments', 'Tournaments', ICO.trophy], ['swiss', 'Swiss', ICO.swiss]];
+    if (S.manager) tabs.push(['manage', 'Manage club', ICO.gear]);
+
+    box.innerHTML = `
+      <div class="club-header">
+        <div class="club-logo">${club.logo_url ? `<img src="${esc(club.logo_url)}" alt="${esc(club.name)} logo" />` : '♟'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="club-name">${esc(club.name)}</div>
+          <div class="club-meta">
+            ${club.city ? `<span>${IC.pin}${esc(club.city)}</span>` : ''}
+            ${founders.length ? `<span>${IC.f_clubs}${founders.length > 1 ? 'Founders' : 'Founder'}: ${founders.map(esc).join(', ')}</span>` : ''}
+          </div>
+          ${links.length ? `<div class="club-links">${links.join('')}</div>` : ''}
+        </div>
+        ${S.manager ? `<a href="submit.html?edit_club=${encodeURIComponent(club.id)}" class="edit-club-btn">${ICO.edit}Edit club</a>` : ''}
+      </div>
+
+      <div class="tabs" role="tablist">${tabs.map(t => `<button type="button" class="tab" role="tab" data-tab="${t[0]}" onclick="showTab('${t[0]}')">${t[2]}${t[1]}</button>`).join('')}</div>
+
+      <div class="pane" id="pane-overview">
+        <div class="card"><h3>About ${esc(club.name)}</h3>
+          ${club.description ? `<div class="desc">${esc(club.description)}</div>` : '<p class="muted">This club hasn’t added a description yet.</p>'}
+        </div>
+        ${founders.length ? `<div class="card"><h3>${founders.length > 1 ? 'Founders' : 'Founder'}</h3><div class="desc">${founders.map(esc).join('<br>')}</div></div>` : ''}
+      </div>
+
+      <div class="pane" id="pane-rankings"></div>
+
+      <div class="pane" id="pane-tournaments">
+        <div class="sub-title">Tournaments by ${esc(club.name)}</div>
+        <div class="hc-grid" id="club-tournament-grid"><p class="state-msg">Loading tournaments...</p></div>
+      </div>
+
+      <div class="pane" id="pane-swiss">
+        <div class="sub-title">Swiss tournaments</div>
+        <div id="club-swiss"><p class="state-msg">Loading...</p></div>
+      </div>
+
+      ${S.manager ? '<div class="pane" id="pane-manage"></div>' : ''}`;
+
+    loadClubTournaments(club.id);
+    loadClubSwiss(club.id);
+    await initRankings();
+    const h = location.hash.replace('#', '');
+    showTab(tabs.some(t => t[0] === h) ? h : 'overview');
+  }
+
+  function showTab(t) {
+    S.tab = t;
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t));
+    history.replaceState(null, '', '#' + t);
+    if (t === 'manage') { S.mg = 'home'; drawManage(); }
+    if (t === 'rankings' && RK.type === 'cc') loadChessCom();
+  }
+
+  /* ════════════ TOURNAMENTS & SWISS ════════════ */
+  async function loadClubSwiss(clubId) {
+    const box = document.getElementById('club-swiss');
+    const { data, error } = await sb.rpc('swiss_list', { p_club: String(clubId) });
+    if (error) { box.innerHTML = '<p class="state-msg">Could not load Swiss tournaments.</p>'; return; }
+    if (!data || !data.length) { box.innerHTML = '<p class="state-msg">This club hasn’t run a Swiss tournament on ChessHub yet.</p>'; return; }
+    const st = e => e.done ? 'Finished' : (e.played ? 'Round ' + e.played + ' of ' + e.rounds : 'Not started');
+    box.innerHTML = '<div class="card" style="padding:6px 22px">' + data.map(e =>
+      '<a href="swiss.html?t=' + esc(e.id) + '" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.08)">' +
+      '<span><b>' + esc(e.title) + '</b><br><span style="font-size:12.5px;color:#5f6b66">' + esc(e.event_date || '') + ' · ' + e.players + ' players · ' + e.rounds + ' rounds</span></span>' +
+      '<span style="background:#e3f5ee;color:#08493b;font-size:12px;font-weight:600;padding:3px 12px;border-radius:999px;align-self:center">' + st(e) + '</span></a>').join('') + '</div>';
+  }
+
+  async function loadClubTournaments(clubId) {
+    const grid = document.getElementById('club-tournament-grid');
+    const { data, error } = await sb.from('tournaments').select('*').eq('approved', true).eq('club_id', clubId).order('start_date', { ascending: false });
+    if (error) { grid.innerHTML = '<p class="state-msg">Could not load tournaments.</p>'; return; }
+    if (!data || !data.length) { grid.innerHTML = '<p class="state-msg" style="grid-column:1/-1">This club hasn’t posted any tournaments yet.</p>'; return; }
+    const today = ChessHub.today();
+    grid.innerHTML = data.map((t, i) => ChessHub.cardHTML(t, { i, past: t.start_date <= today })).join('');
+  }
+
+  /* ════════════ RANKINGS ════════════ */
+  async function initRankings() {
+    const [{ data: ar }, { data: mem }] = await Promise.all([
+      sb.from('club_arenas').select('played_on').eq('club_id', S.club.id),
+      sb.from('club_members').select('*').eq('club_id', S.club.id).order('name')
+    ]);
+    RK.members = mem || [];
+    setMonths(ar);
+    drawRankShell();
+    await refreshRank();
+  }
+  function setMonths(ar) {
+    const set = new Set([monthKey(new Date())]);
+    (ar || []).forEach(a => set.add(String(a.played_on).slice(0, 7)));
+    RK.months = [...set].sort().reverse();
+  }
+
+  function seg(items, cur, fn) {
+    return '<div class="seg">' + items.map(([v, l]) => `<button type="button" class="${v === cur ? 'on' : ''}" onclick="${fn}('${v}')">${l}</button>`).join('') + '</div>';
+  }
+
+  function drawRankShell() {
+    document.getElementById('pane-rankings').innerHTML = `
+      <div class="sub-title">Member rankings</div>
+      <div class="bar" id="rk-type"></div>
+      <div class="bar" id="rk-bar"></div>
+      <div id="rk-podium"></div>
+      <div id="rk-table"></div>`;
+    drawBar();
+  }
+
+  function drawBar() {
+    document.getElementById('rk-type').innerHTML = seg([['arena', 'Arena points'], ['cc', 'Chess.com ratings']], RK.type, 'setRkType');
+    const bar = document.getElementById('rk-bar');
+    const q = `<input type="search" id="rk-q" placeholder="Search by username or ID…" value="${esc(RK.q)}" oninput="RK.q=this.value;RK.shown=PAGE;drawRankBody()" />`;
+    if (RK.type === 'arena') {
+      const monthSel = RK.period === 'month'
+        ? `<select onchange="RK.month=this.value;refreshRank()" aria-label="Month">${RK.months.map(m => `<option value="${m}" ${m === RK.month ? 'selected' : ''}>${monthLabel(m)}</option>`).join('')}</select>` : '';
+      bar.innerHTML = seg([['month', 'Monthly'], ['all', 'All-time']], RK.period, 'setRkPeriod') + monthSel +
+        seg([['', 'All'], ['blitz', 'Blitz'], ['rapid', 'Rapid'], ['bullet', 'Bullet']], RK.fmt, 'setRkFmt') + q;
+    } else {
+      bar.innerHTML = seg([['blitz', 'Blitz'], ['rapid', 'Rapid'], ['bullet', 'Bullet']], RK.ccFmt, 'setCcFmt') + q;
+    }
+  }
+  function setRkType(t) { RK.type = t; RK.shown = PAGE; drawBar(); t === 'arena' ? drawRankBody() : loadChessCom(); }
+  function setRkPeriod(v) { RK.period = v; drawBar(); refreshRank(); }
+  function setRkFmt(v) { RK.fmt = v; drawBar(); refreshRank(); }
+  function setCcFmt(v) { RK.ccFmt = v; RK.shown = PAGE; drawBar(); drawRankBody(); }
+
+  async function refreshRank() {
+    RK.shown = PAGE;
+    document.getElementById('rk-table').innerHTML = '<div class="rk-card"><div class="rk-empty">Loading…</div></div>';
+    document.getElementById('rk-podium').innerHTML = '';
+    const { data, error } = await sb.rpc('club_leaderboard', { p_club: String(S.club.id), p_format: RK.fmt || null, p_month: RK.period === 'month' ? RK.month : null });
+    if (error) {
+      document.getElementById('rk-table').innerHTML = '<div class="rk-card"><div class="rk-empty">Rankings are not set up yet.</div></div>';
+      return;
+    }
+    RK.rows = data || [];
+    drawRankBody();
+  }
+
+  const profileHref = m => m.chess_com_username ? 'https://www.chess.com/member/' + encodeURIComponent(m.chess_com_username) : '';
+  const nameLink = m => { const h = profileHref(m); return h ? `<a href="${h}" target="_blank" rel="noopener">${esc(m.name)}</a>` : `<b>${esc(m.name)}</b>`; };
+
+  function matchQ(r) {
+    const q = RK.q.trim().toLowerCase();
+    if (!q) return true;
+    return (r.name || '').toLowerCase().includes(q) || String(r.fide_id || '').includes(q) || (r.chess_com_username || '').toLowerCase().includes(q);
+  }
+
+  function podiumCard(m, pos, val, label) {
+    const first = pos === 1;
+    return `<div class="pcard ${first ? 'first' : ''}">
+      ${first ? `<div class="crown">${ICO.crown}<span>Rank #1</span></div>` : `<div class="prank">#${pos}</div>`}
+      <div class="avatar" style="background:${bgOf(m.name)}">${esc(initialsOf(m.name))}</div>
+      <h3>${nameLink(m)}</h3>
+      <div class="plabel">${label}</div>
+      <div class="prating">${val}</div></div>`;
+  }
+
+  function drawRankBody() {
+    const podiumBox = document.getElementById('rk-podium'), tableBox = document.getElementById('rk-table');
+    let rows, label, head, rowHTML;
+    if (RK.type === 'arena') {
+      const ranked = RK.rows.filter(r => r.arenas > 0).map((r, i) => ({ ...r, rank: i + 1, val: +r.points }));
+      if (!RK.rows.length) return empty(podiumBox, tableBox, 'No members yet.' + (S.manager ? ' Open <b>Manage club</b> to record your first arena.' : ''));
+      if (!ranked.length) return empty(podiumBox, tableBox, 'No arena results for this period yet.');
+      rows = ranked; label = 'Arena points';
+      head = '<th class="rkh c">Rank</th><th>Player</th><th>FIDE ID</th><th class="c hl">Points</th><th class="c">Arenas</th><th class="c">Rounds</th>';
+      rowHTML = r => `<td>${r.fide_id ? `<span class="fid">${esc(r.fide_id)}</span>` : '<span class="dash">—</span>'}</td><td class="c num hl">${r.val}</td><td class="c num">${r.arenas}</td><td class="c num">${r.rounds}</td>`;
+    } else {
+      const withUser = RK.members.filter(m => m.chess_com_username);
+      if (!withUser.length) return empty(podiumBox, tableBox, 'No members have a Chess.com username yet.');
+      if (withUser.some(m => !(m.chess_com_username.trim().toLowerCase() in RK.cc))) return empty(podiumBox, tableBox, 'Fetching live ratings from Chess.com…');
+      rows = withUser.map(m => ({ ...m, val: (RK.cc[m.chess_com_username.trim().toLowerCase()] || {})[RK.ccFmt] }))
+        .filter(r => r.val).sort((a, b) => b.val - a.val || a.name.localeCompare(b.name)).map((r, i) => ({ ...r, rank: i + 1 }));
+      if (!rows.length) return empty(podiumBox, tableBox, 'No ' + RK.ccFmt + ' ratings found for these members.');
+      label = RK.ccFmt[0].toUpperCase() + RK.ccFmt.slice(1) + ' rating';
+      head = '<th class="rkh c">Rank</th><th>Player</th><th class="c hl">' + label + '</th><th class="c">Profile</th>';
+      rowHTML = r => `<td class="c num hl">${r.val}</td><td class="c"><a class="ext" href="${profileHref(r)}" target="_blank" rel="noopener" aria-label="Chess.com profile" title="View on Chess.com">${ICO.ext}</a></td>`;
+    }
+
+    const searching = RK.q.trim() !== '';
+    podiumBox.innerHTML = (!searching && rows.length >= 3)
+      ? `<h2 class="podium-title">Top players</h2><div class="podium">${podiumCard(rows[1], 2, rows[1].val, label)}${podiumCard(rows[0], 1, rows[0].val, label)}${podiumCard(rows[2], 3, rows[2].val, label)}</div>` : '';
+
+    const list = rows.filter(matchQ);
+    if (!list.length) { tableBox.innerHTML = '<div class="rk-card"><div class="rk-empty"><b>No players found</b><br>Try a different username or ID.</div></div>'; return; }
+    const shown = list.slice(0, RK.shown);
+    tableBox.innerHTML = `<div class="rk-card"><div class="rk-scroll"><table class="rk"><thead><tr>${head}</tr></thead><tbody>` +
+      shown.map(r => `<tr class="${r.rank <= 3 ? 'top3' : ''}"><td class="rankcell c"><span>${r.rank}</span></td>
+        <td><div class="pl"><div class="av" style="background:${bgOf(r.name)}">${esc(initialsOf(r.name))}</div>${nameLink(r)}</div></td>${rowHTML(r)}</tr>`).join('') +
+      `</tbody></table></div></div>` +
+      (list.length > shown.length ? `<div class="more-wrap"><button type="button" class="pill-btn" onclick="RK.shown+=PAGE;drawRankBody()">Show more (${list.length - shown.length} left)</button></div>` : '');
+  }
+  function empty(pb, tb, msg) { pb.innerHTML = ''; tb.innerHTML = `<div class="rk-card"><div class="rk-empty">${msg}</div></div>`; }
+
+  async function loadChessCom() {
+    drawRankBody();
+    const todo = RK.members.filter(m => m.chess_com_username && !(m.chess_com_username.trim().toLowerCase() in RK.cc));
+    if (!todo.length) return;
+    // fetch in small batches to stay polite to the Chess.com API
+    for (let i = 0; i < todo.length; i += 8) {
+      await Promise.all(todo.slice(i, i + 8).map(async m => {
+        const u = m.chess_com_username.trim().toLowerCase();
+        try {
+          const r = await fetch('https://api.chess.com/pub/player/' + encodeURIComponent(u) + '/stats');
+          if (!r.ok) throw 0;
+          const j = await r.json();
+          RK.cc[u] = { blitz: j.chess_blitz?.last?.rating, rapid: j.chess_rapid?.last?.rating, bullet: j.chess_bullet?.last?.rating };
+        } catch (e) { RK.cc[u] = {}; }
+      }));
+    }
+    if (RK.type === 'cc') drawRankBody();
+  }
+
+  /* ════════════ MANAGE (owner / admin only) ════════════ */
+  const MG_CARDS = [
+    ['members', ICO.members, 'Members', 'Add or remove the players who appear in your club rankings.'],
+    ['arena',   ICO.plus,    'Record an arena', 'Enter the results of an arena — today’s or one you played earlier.'],
+    ['past',    ICO.trophy,  'Past arenas', 'See every arena you have recorded and delete ones entered by mistake.'],
+    ['managers', ICO.members, 'Club managers', 'Give another person (by Gmail) permission to manage this club.', true],
+    ['details', ICO.edit,    'Club details', 'Edit the name, description, logo, founders and social links.']
+  ];
+
+  async function drawManage() {
+    const box = document.getElementById('pane-manage');
+    if (!box) return;
+    if (S.mg === 'home') {
+      box.innerHTML = '<div class="sub-title">What would you like to do?</div><div class="mg-grid">' +
+        MG_CARDS.filter(c => !c[4] || S.owner).map(c => `<button type="button" class="mg-card" onclick="openMg('${c[0]}')"><div class="mg-ico">${c[1]}</div><b>${c[2]}</b><span class="d">${c[3]}</span></button>`).join('') + '</div>';
+      return;
+    }
+    const back = '<button type="button" class="back-link" onclick="openMg(\'home\')">← Back to Manage club</button>';
+    if (S.mg === 'members') {
+      box.innerHTML = back + `<div class="card"><h3>Members</h3>
+        <p class="mg-hint" style="margin-bottom:12px">Players are identified by their Chess.com username. Add a FIDE ID too if they have one. Players are also added automatically when you record an arena.</p>
+        <div class="mg-form"><div class="mg-row">
+          <input id="mg-cc" placeholder="Chess.com username *" style="flex:1;min-width:180px" />
+          <input id="mg-fide" placeholder="FIDE ID (optional)" style="width:170px" />
+          <button type="button" class="mg-btn" onclick="addMember()">Add member</button></div></div>
+        <div class="mg-row" style="margin-top:14px"><button type="button" class="mg-btn ghost" onclick="pruneMembers()">Remove members who are not in the Chess.com club</button></div>
+        <div class="bar" style="margin-top:16px"><input type="search" id="mg-q" placeholder="Search ${RK.members.length} members…" oninput="drawMemberList()" /></div>
+        <div class="mg-list" id="mg-members"></div></div>`;
+      drawMemberList();
+    } else if (S.mg === 'arena') {
+      const today = RK.lastDate || new Date().toISOString().slice(0, 10);
+      box.innerHTML = back + `<div class="card"><h3>Record an arena</h3>
+        <p class="mg-hint" style="margin-bottom:12px">Choose the date the arena was played — you can enter old arenas too. Then list each player with their points and rounds. New players are added to the club automatically.</p>
+        <div class="mg-form">
+          <div class="mg-row">
+            <input id="ar-name" placeholder="Arena name (e.g. Friday Blitz Arena)" style="flex:1;min-width:200px" />
+            <input id="ar-date" type="date" value="${today}" />
+            <select id="ar-fmt"><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="bullet">Bullet</option></select>
+          </div>
+          <datalist id="mg-dl">${RK.members.map(m => `<option value="${esc(m.chess_com_username || m.fide_id || '')}"></option>`).join('')}</datalist>
+          <div class="mg-score mg-hint"><span>Chess.com username / FIDE ID</span><span>Points</span><span>Rounds</span></div>
+          <div id="ar-rows"></div>
+          <div class="mg-row">
+            <button type="button" class="mg-btn ghost" onclick="addArenaRow()">+ Add player</button>
+            <button type="button" class="mg-btn ghost" onclick="document.getElementById('ar-paste-box').style.display='block'">Paste results</button>
+            <button type="button" class="mg-btn ghost" onclick="document.getElementById('ar-csv').click()">Import Chess.com CSV</button>
+            <input type="file" id="ar-csv" accept=".csv,text/csv" style="display:none" onchange="importCsv(this)" />
+          </div>
+          <div class="mg-hint" id="ar-csv-note"></div>
+          <label class="mg-hint" style="display:flex;gap:8px;align-items:center;color:#1a1a1a"><input type="checkbox" id="ar-only" checked /> Only count players who are in the Chess.com club (skip visitors)</label>
+          <div class="mg-hint"><span id="ar-club-note"></span> <b id="ar-skip-count"></b></div>
+          <div id="ar-paste-box" style="display:none">
+            <textarea id="ar-paste" rows="6" style="width:100%" placeholder="One player per line:&#10;username, points, rounds&#10;AR-beta, 12, 9"></textarea>
+            <button type="button" class="mg-btn ghost" style="margin-top:6px" onclick="fillFromPaste()">Fill rows from paste</button>
+          </div>
+          <div><button type="button" class="mg-btn" onclick="saveArena()">Save arena</button></div>
+        </div></div>`;
+      for (let i = 0; i < 5; i++) addArenaRow();
+      checkRows();
+      if (RK.lastFmt) document.getElementById('ar-fmt').value = RK.lastFmt;
+    } else if (S.mg === 'past') {
+      box.innerHTML = back + '<div class="card"><h3>Past arenas</h3><div id="past-list" class="muted">Loading…</div></div>';
+      const { data } = await sb.from('club_arenas').select('*').eq('club_id', S.club.id).order('played_on', { ascending: false });
+      document.getElementById('past-list').innerHTML = (data || []).length
+        ? '<div class="mg-list" style="margin-top:0">' + data.map(a => `<div class="mg-m"><span><b>${esc(a.name)}</b> <span class="mg-hint">· ${esc(a.format)} · ${esc(a.played_on)}</span></span><button type="button" class="mg-btn danger" onclick="delArena(${a.id})">Delete</button></div>`).join('') + '</div>'
+        : 'No arenas recorded yet.';
+    } else if (S.mg === 'managers' && S.owner) {
+      box.innerHTML = back + `<div class="card"><h3>Club managers</h3>
+        <p class="mg-hint" style="margin-bottom:12px">Anyone you add here can manage this club once they sign in to ChessHub with that Gmail: edit club details, add members and record arenas. Only you can add or remove managers.</p>
+        <div class="mg-form"><div class="mg-row">
+          <input id="mgr-email" type="email" placeholder="their.name@gmail.com" style="flex:1;min-width:220px" />
+          <button type="button" class="mg-btn" onclick="addManager()">Add manager</button></div></div>
+        <div class="mg-list" id="mgr-list" style="margin-top:14px">Loading…</div></div>`;
+      drawManagers();
+    } else if (S.mg === 'details') {
+      location.href = 'submit.html?edit_club=' + encodeURIComponent(S.club.id);
+    }
+  }
+  async function drawManagers() {
+    const { data, error } = await sb.from('club_managers').select('*').eq('club_id', S.club.id).order('created_at');
+    const box = document.getElementById('mgr-list'); if (!box) return;
+    if (error) { box.innerHTML = '<div class="mg-m mg-hint">Not set up yet \u2014 run the latest club-rankings-setup.sql in Supabase.</div>'; return; }
+    box.innerHTML = (data || []).map(m => `<div class="mg-m"><b>${esc(m.email)}</b><button type="button" class="mg-btn danger" onclick="delManager(${m.id})">Remove</button></div>`).join('') || '<div class="mg-m mg-hint">No extra managers yet.</div>';
+  }
+  async function addManager() {
+    const email = clean(document.getElementById('mgr-email').value).toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return alert('Enter a valid email address.');
+    const { error } = await sb.from('club_managers').insert([{ club_id: S.club.id, email }]);
+    if (error) return alert(/duplicate/i.test(error.message) ? 'That email is already a manager.' : 'Could not add: ' + error.message);
+    document.getElementById('mgr-email').value = '';
+    drawManagers();
+  }
+  async function delManager(id) {
+    if (!confirm('Remove this manager?')) return;
+    const { error } = await sb.from('club_managers').delete().eq('id', id);
+    if (error) return alert('Could not remove: ' + error.message);
+    drawManagers();
+  }
+  function openMg(k) { S.mg = k; drawManage(); window.scrollTo({ top: document.querySelector('.tabs').offsetTop - 80, behavior: 'smooth' }); }
+
+  function drawMemberList() {
+    const q = (document.getElementById('mg-q') || { value: '' }).value.trim().toLowerCase();
+    const list = RK.members.filter(m => !q || m.name.toLowerCase().includes(q) || String(m.fide_id || '').includes(q));
+    document.getElementById('mg-members').innerHTML = list.map(m => `<div class="mg-m"><span><b>${esc(m.name)}</b>${m.chess_com_username && m.fide_id ? ` <span class="mg-hint">· FIDE ${esc(m.fide_id)}</span>` : ''}</span>
+      <span style="display:flex;gap:6px"><button type="button" class="mg-btn ghost" style="padding:5px 12px" onclick="editMember(${m.id})">Edit</button>
+      <button type="button" class="mg-btn danger" onclick="delMember(${m.id})">Remove</button></span></div>`).join('') || '<div class="mg-m mg-hint">No members found.</div>';
+  }
+
+  function addArenaRow(id, pts, rnd) {
+    const d = document.createElement('div');
+    d.className = 'mg-score';
+    d.innerHTML = '<div><input list="mg-dl" class="ar-id" placeholder="e.g. AR-beta" /><div class="ar-st mg-hint"></div></div><input type="number" step="0.5" min="0" class="ar-p" /><input type="number" min="0" class="ar-r" />';
+    d.querySelector('.ar-id').addEventListener('change', () => checkRows());
+    d.querySelector('.ar-id').value = id || '';
+    d.querySelector('.ar-p').value = pts == null ? '' : pts;
+    d.querySelector('.ar-r').value = rnd == null ? '' : rnd;
+    document.getElementById('ar-rows').appendChild(d);
+  }
+
+  /* ── Chess.com club membership check ── */
+  const CLUB_SET = { slug: null, set: null, err: false };
+  function clubSlug() {
+    const v = (S.club.chess_com_club || '').trim().replace(/\/+$/, '');
+    return v ? v.split('/').pop().toLowerCase() : '';
+  }
+  async function getClubSet() {
+    const slug = clubSlug();
+    if (!slug) return null;
+    if (CLUB_SET.slug === slug && CLUB_SET.set) return CLUB_SET.set;
+    try {
+      const r = await fetch('https://api.chess.com/pub/club/' + encodeURIComponent(slug) + '/members');
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      const set = new Set();
+      ['weekly', 'monthly', 'all_time'].forEach(k => (j[k] || []).forEach(m => set.add(String(m.username).toLowerCase())));
+      CLUB_SET.slug = slug; CLUB_SET.set = set;
+      return set;
+    } catch (e) { return null; }
+  }
+  const isExisting = id => RK.members.some(m => /^\d+$/.test(id) ? String(m.fide_id || '') === id : (m.chess_com_username || '').toLowerCase() === id.toLowerCase());
+  async function checkRows() {
+    const note = document.getElementById('ar-club-note');
+    const set = await getClubSet();
+    if (note) note.textContent = !clubSlug()
+      ? 'Tip: add your Chess.com club name in Club details to automatically skip visitors who are not in the club.'
+      : (set ? 'Checked against the Chess.com club \u201c' + clubSlug() + '\u201d (' + set.size + ' members).' : 'Could not reach Chess.com to check club membership right now.');
+    let out = 0;
+    document.querySelectorAll('#ar-rows .mg-score').forEach(r => {
+      const id = clean(r.querySelector('.ar-id').value).replace(/^@/, '');
+      const st = r.querySelector('.ar-st');
+      if (!id || !set) { st.textContent = ''; st.style.color = ''; return; }
+      if (isExisting(id)) { st.textContent = 'Already a member'; st.style.color = '#0F6E56'; }
+      else if (set.has(id.toLowerCase())) { st.textContent = 'In the Chess.com club'; st.style.color = '#0F6E56'; }
+      else { st.textContent = 'Not in the club \u2014 will be skipped'; st.style.color = '#c0392b'; out++; }
+    });
+    const sk = document.getElementById('ar-skip-count');
+    if (sk) sk.textContent = set ? (out ? out + ' player' + (out > 1 ? 's' : '') + ' not in the club' : 'Everyone listed is in the club') : '';
+    return set;
+  }
+
+  async function pruneMembers() {
+    const set = await getClubSet();
+    if (!set) return alert(clubSlug() ? 'Could not reach Chess.com right now. Try again in a moment.' : 'Add your Chess.com club name in Club details first.');
+    const out = RK.members.filter(m => m.chess_com_username && !set.has(m.chess_com_username.trim().toLowerCase()));
+    if (!out.length) return alert('Everyone in your member list is in the Chess.com club.');
+    const names = out.map(m => m.name).join(', ');
+    if (!confirm(out.length + ' member(s) are not in the Chess.com club and will be removed, together with their arena results:\n\n' + names + '\n\nContinue?')) return;
+    const { error } = await sb.from('club_members').delete().in('id', out.map(m => m.id));
+    if (error) return alert('Could not remove: ' + error.message);
+    afterManage();
+  }
+
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x !== '')) rows.push(row); row = []; }
+      else cell += c;
+    }
+    row.push(cell); if (row.some(x => x !== '')) rows.push(row);
+    return rows;
+  }
+  function importCsv(input) {
+    const f = input.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const rows = parseCsv(String(rd.result).replace(/^\uFEFF/, ''));
+      const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+      const ix = n => head.indexOf(n);
+      const u = ix('username'), sc = ix('score'), w = ix('wins'), d = ix('draws'), l = ix('losses');
+      const note = document.getElementById('ar-csv-note');
+      if (u < 0 || sc < 0) { note.textContent = 'This file does not look like a Chess.com arena export (needs Username and Score columns).'; return; }
+      const out = [];
+      let skipped = 0;
+      rows.forEach(r => {
+        const name = (r[u] || '').trim(); if (!name) return;
+        const games = (w < 0 ? 0 : +r[w] || 0) + (d < 0 ? 0 : +r[d] || 0) + (l < 0 ? 0 : +r[l] || 0);
+        if (!games) { skipped++; return; }          // registered but never played
+        out.push([name, +r[sc] || 0, games]);
+      });
+      document.getElementById('ar-rows').innerHTML = '';
+      out.forEach(o => addArenaRow(o[0], o[1], o[2]));
+      const nm = document.getElementById('ar-name');
+      if (!nm.value) nm.value = f.name.replace(/\.csv$/i, '').replace(/[-_]+/g, ' ');
+      note.textContent = 'Loaded ' + out.length + ' players' + (skipped ? ' (' + skipped + ' who registered but played no games were left out)' : '') +
+        '. Rounds = games played (wins + draws + losses). Check the date and format, then Save arena.';
+      input.value = '';
+      checkRows();
+    };
+    rd.readAsText(f);
+  }
+  function fillFromPaste() {
+    const lines = document.getElementById('ar-paste').value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return;
+    document.getElementById('ar-rows').innerHTML = '';
+    lines.forEach(l => { const m = l.match(/^(.+?)[\s,;]+([\d.]+)[\s,;]+(\d+)\s*$/); m ? addArenaRow(m[1].replace(/^@/, '').trim(), m[2], m[3]) : addArenaRow(l); });
+    document.getElementById('ar-paste-box').style.display = 'none';
+    checkRows();
+  }
+
+  async function reloadMembers() {
+    const { data } = await sb.from('club_members').select('*').eq('club_id', S.club.id).order('name');
+    RK.members = data || [];
+    RK.cc = {};
+  }
+  async function afterManage() {
+    await reloadMembers();
+    const { data: ar } = await sb.from('club_arenas').select('played_on').eq('club_id', S.club.id);
+    setMonths(ar);
+    drawBar();
+    await refreshRank();
+    if (RK.type === 'cc') loadChessCom();
+    drawManage();
+  }
+
+  async function addMember() {
+    const cc = clean(document.getElementById('mg-cc').value).replace(/^@/, '');
+    const fide = clean(document.getElementById('mg-fide').value);
+    if (!cc && !fide) return alert('Enter a Chess.com username or a FIDE ID.');
+    const { error } = await sb.from('club_members').insert([{ club_id: S.club.id, name: cc || ('FIDE ' + fide), chess_com_username: cc || null, fide_id: fide || null }]);
+    if (error) return alert('Could not add: ' + error.message);
+    afterManage();
+  }
+  async function editMember(id) {
+    const m = RK.members.find(x => x.id === id); if (!m) return;
+    const cc = prompt('Chess.com username', m.chess_com_username || ''); if (cc === null) return;
+    const fide = prompt('FIDE ID (blank for none)', m.fide_id || ''); if (fide === null) return;
+    const ccv = clean(cc).replace(/^@/, ''), fv = clean(fide);
+    if (!ccv && !fv) return alert('A member needs a Chess.com username or a FIDE ID.');
+    const { error } = await sb.from('club_members').update({ name: ccv || ('FIDE ' + fv), chess_com_username: ccv || null, fide_id: fv || null }).eq('id', id);
+    if (error) return alert('Could not save: ' + error.message);
+    afterManage();
+  }
+  async function delMember(id) {
+    if (!confirm('Remove this member and all their arena results?')) return;
+    const { error } = await sb.from('club_members').delete().eq('id', id);
+    if (error) return alert('Could not remove: ' + error.message);
+    afterManage();
+  }
+
+  async function saveArena() {
+    const name = clean(document.getElementById('ar-name').value);
+    const date = document.getElementById('ar-date').value;
+    if (!name || !date) return alert('Enter an arena name and date.');
+    const rows = Array.from(document.querySelectorAll('#ar-rows .mg-score')).map(r => ({
+      id: clean(r.querySelector('.ar-id').value).replace(/^@/, ''), p: r.querySelector('.ar-p').value, r: r.querySelector('.ar-r').value
+    })).filter(x => x.id);
+    if (!rows.length) return alert('Add at least one player.');
+    if (rows.some(x => x.p === '' && x.r === '')) return alert('Enter points or rounds for every player listed (or clear the row).');
+
+    // skip visitors who are not in the Chess.com club (existing members are always kept)
+    if (document.getElementById('ar-only').checked) {
+      const set = await getClubSet();
+      if (set) {
+        const out = rows.filter(x => !isExisting(x.id) && !/^\d+$/.test(x.id) && !set.has(x.id.toLowerCase()));
+        if (out.length) {
+          if (!confirm(out.length + ' player(s) are not in the Chess.com club and will be left out:\n\n' + out.map(x => x.id).join(', ') + '\n\nSave the arena without them?')) return;
+          const gone = new Set(out.map(x => x.id));
+          for (let i = rows.length - 1; i >= 0; i--) if (gone.has(rows[i].id)) rows.splice(i, 1);
+          if (!rows.length) return alert('No players left to save.');
+        }
+      } else if (clubSlug() && !confirm('Could not check the Chess.com club right now, so every player listed will be added. Continue?')) return;
+    }
+
+    const isFide = x => /^\d+$/.test(x);
+    const find = x => RK.members.find(m => isFide(x) ? String(m.fide_id || '') === x : (m.chess_com_username || '').toLowerCase() === x.toLowerCase());
+    const toCreate = [], seen = new Set();
+    rows.forEach(x => { if (!find(x.id) && !seen.has(x.id.toLowerCase())) { seen.add(x.id.toLowerCase()); toCreate.push(x.id); } });
+    if (toCreate.length) {
+      const { error } = await sb.from('club_members').insert(toCreate.map(id => isFide(id)
+        ? { club_id: S.club.id, name: 'FIDE ' + id, fide_id: id } : { club_id: S.club.id, name: id, chess_com_username: id }));
+      if (error) return alert('Could not add new players: ' + error.message);
+      await reloadMembers();
+    }
+    const byMember = new Map();
+    rows.forEach(x => { const m = find(x.id); if (m) { const o = byMember.get(m.id) || { member_id: m.id, points: 0, rounds: 0 }; o.points += Number(x.p || 0); o.rounds += Number(x.r || 0); byMember.set(m.id, o); } });
+
+    const fmt = document.getElementById('ar-fmt').value;
+    const { data: a, error } = await sb.from('club_arenas').insert([{ club_id: S.club.id, name, played_on: date, format: fmt }]).select().single();
+    if (error) return alert('Could not save arena: ' + error.message);
+    const { error: e2 } = await sb.from('club_arena_results').insert([...byMember.values()].map(r => ({ ...r, arena_id: a.id })));
+    if (e2) { await sb.from('club_arenas').delete().eq('id', a.id); return alert('Could not save results: ' + e2.message); }
+    RK.month = date.slice(0, 7); RK.period = 'month'; RK.lastDate = date; RK.lastFmt = fmt;
+    await afterManage();
+    alert('Arena saved. You can enter another one, or open the Rankings tab to see the updated table.');
+  }
+  async function delArena(id) {
+    if (!confirm('Delete this arena and its results?')) return;
+    const { error } = await sb.from('club_arenas').delete().eq('id', id);
+    if (error) return alert('Could not delete: ' + error.message);
+    afterManage();
+  }
+
+  load();
+</script>
+</body>
+</html>

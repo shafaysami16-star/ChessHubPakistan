@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Player Rankings — ChessHub Pakistan</title>
+  <meta name="description" content="Top FIDE-rated chess players of Pakistan: standard, rapid and blitz rankings, updated monthly from the official FIDE rating list." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; color: #1a1a1a; font-size: 16px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Rating-type segmented control */
+    .seg { display: flex; background: #eef3f0; padding: 4px; border-radius: 10px; }
+    .search-row .seg button {
+      font: inherit; font-size: 13.5px; font-weight: 500; color: var(--muted);
+      background: transparent; border: 0; padding: 8px 18px; border-radius: 8px; cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .search-row .seg button:hover { color: #14201c; background: transparent; }
+    .search-row .seg button.active { background: var(--green); color: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(5,59,46,.25); }
+    .search-row .seg button.active:hover { background: var(--green); color: #fff; }
+    .seg button:focus-visible { outline: 2px solid var(--green-dark); outline-offset: 2px; }
+    .search-row.rk .seg { flex-shrink: 0; }
+
+    .rk-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 14px 2px 0; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .rk-tools label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .rk-tools input { accent-color: var(--green); width: 15px; height: 15px; }
+
+    /* ── Podium ── */
+    .podium-title { text-align: center; font-size: 19px; font-weight: 600; margin: 40px 0 28px; color: #14201c; }
+    .podium {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 22px; align-items: end; max-width: 900px; margin: 0 auto 36px;
+    }
+    .pcard {
+      position: relative; background: var(--surface); border-radius: var(--radius-lg);
+      padding: 26px 18px 20px; text-align: center; box-shadow: var(--shadow-card);
+      border: 1px solid rgba(0,0,0,.05);
+    }
+    .pcard.first {
+      padding: 34px 20px 26px; transform: translateY(-14px);
+      border: 2px solid var(--green);
+      box-shadow: 0 14px 34px rgba(18,135,106,.26);
+    }
+    .pcard .prank {
+      position: absolute; top: 12px; left: 12px; width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12.5px; font-weight: 700; background: #eef3f0; color: #34433d; border: 1px solid rgba(0,0,0,.06);
+    }
+    .pcard .crown {
+      position: absolute; top: -17px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f6c445; color: #4a3500; font-size: 12px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.18);
+    }
+    .pcard .crown svg { width: 14px; height: 14px; }
+    .avatar {
+      position: relative; width: 72px; height: 72px; margin: 4px auto 12px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 21px; border: 4px solid #eaf3ee;
+    }
+    .pcard.first .avatar { width: 88px; height: 88px; font-size: 26px; }
+    .avatar .tbadge { position: absolute; right: -8px; bottom: -4px; }
+    .pcard h3 { font-size: 16.5px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; }
+    .pcard h3 a:hover { color: var(--green); }
+    .pcard .prating { font-size: 32px; font-weight: 700; line-height: 1.15; color: #14201c; }
+    .pcard.first .prating { font-size: 40px; color: var(--green-dark); }
+    .pcard .plabel { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .tbadge {
+      display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: .3px;
+      padding: 2px 7px; border-radius: 6px; color: #fff; line-height: 1.4;
+    }
+    .t-GM { background: #7a5c00; } .t-IM { background: #1d5fa8; } .t-FM { background: #6b3fa0; } .t-CM { background: #0d7a5f; }
+    .t-WGM { background: #a1305f; } .t-WIM { background: #b4476d; } .t-WFM { background: #c25d83; } .t-WCM { background: #cd7b98; }
+
+    /* ── Table ── */
+    .rk-card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+    .rk-scroll { overflow-x: auto; }
+    table.rk { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    .rk thead th {
+      background: var(--green-light); color: var(--green-text);
+      font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase;
+      padding: 14px 18px; border-bottom: 1px solid #c8e8da; white-space: nowrap;
+    }
+    .rk td { padding: 13px 18px; border-bottom: 1px solid #edf1ef; vertical-align: middle; }
+    .rk tbody tr:last-child td { border-bottom: 0; }
+    .rk tbody tr:nth-child(even) { background: #fafcfb; }
+    .rk tbody tr:hover { background: #f0f8f4; }
+    .rk tbody tr.top3 { background: #eef9f3; }
+    .rk .c { text-align: center; } .rk .r { text-align: right; }
+    .rk .rkh { width: 64px; }
+    .rk .rankcell span {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 28px; border-radius: 50%; font-weight: 700; font-size: 13px; color: #34433d;
+    }
+    .rk tr.top3 .rankcell span { background: #c9ead9; color: var(--green-text); }
+    .pl { display: flex; align-items: center; gap: 12px; min-width: 190px; }
+    .pl .av {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; color: #fff;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+    }
+    .pl a { font-weight: 600; color: #14201c; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pl a:hover { color: var(--green); text-decoration: underline; }
+    .pl .inact { font-size: 11px; font-weight: 500; color: #8a6d00; background: #fdf3cf; padding: 1px 8px; border-radius: 999px; }
+    .fid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: var(--muted); }
+    .rk td.num { font-variant-numeric: tabular-nums; color: #3b4944; }
+    .rk td.hl, .rk th.hl { background: rgba(18,135,106,.08); }
+    .rk td.hl { font-weight: 700; color: var(--green-text); font-size: 15px; }
+    .rk th.hl { background: #cdebdc; color: var(--green-text); }
+    .dash { color: #aab4af; }
+    .ext {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted);
+    }
+    .ext:hover { background: var(--green); border-color: var(--green); color: #fff; }
+    .ext svg { width: 15px; height: 15px; }
+
+    .rk-note { text-align: center; font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+    .empty { padding: 56px 20px; text-align: center; color: var(--muted); }
+    .empty strong { display: block; font-size: 16px; color: #26332e; margin-bottom: 4px; }
+
+    @media (max-width: 860px) {
+      .hide-md { display: none; }
+    }
+    @media (max-width: 640px) {
+      .hide-sm { display: none; }
+      .rk td, .rk thead th { padding: 11px 8px; }
+      .rk thead th:first-child, .rk td:first-child { padding-left: 10px; width: 46px; }
+      .pl { min-width: 0; gap: 8px; }
+      .pl .av { width: 28px; height: 28px; font-size: 10.5px; }
+      .pl a { font-size: 13.5px; gap: 5px; }
+      .rk .rankcell span { min-width: 26px; height: 26px; font-size: 12.5px; }
+      .rk td.hl { font-size: 14.5px; padding-right: 12px; }
+      .podium { grid-template-columns: 1fr; gap: 14px; margin-top: 8px; }
+      .pcard.first { order: -1; transform: none; margin-top: 8px; }
+      .pcard { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 14px; align-items: center; text-align: left; padding: 16px 16px 16px 52px; }
+      .pcard.first { padding-left: 52px; }
+      .pcard .crown { position: static; transform: none; grid-column: 1 / -1; justify-self: start; margin: 0 0 6px -36px; }
+      .pcard .avatar, .pcard.first .avatar { width: 52px; height: 52px; font-size: 17px; margin: 0; border-width: 3px; }
+      .pcard .meta { min-width: 0; }
+      .pcard .prating, .pcard.first .prating { font-size: 24px; }
+      .pcard .plabel { display: none; }
+      .seg { width: 100%; } .search-row .seg button { flex: 1; padding: 9px 6px; }
+      .search-row.rk { flex-direction: column; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="ranking">
+  <script src="assets/site.js"></script>
+
+  <section class="page-hero">
+    <p class="eyebrow">Pakistan's FIDE rankings</p>
+    <h1>Player <em>Rankings</em></h1>
+    <p class="lead">Top FIDE-rated chess players of Pakistan, updated every month.</p>
+    <div class="hero-badge" id="updated-badge" style="display:none;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>
+      <span id="updated-text"></span>
+    </div>
+  </section>
+
+  <main class="shell">
+
+    <div class="search-card overlap">
+      <div class="search-row rk">
+        <div class="field">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="text" id="search-input" placeholder="Search by name or FIDE ID..." oninput="render(true)" aria-label="Search players by name or FIDE ID" />
+        </div>
+        <div class="seg" id="seg" role="tablist" aria-label="Rating type">
+          <button type="button" class="active" data-rt="std" role="tab" aria-selected="true">Standard</button>
+          <button type="button" data-rt="rapid" role="tab" aria-selected="false">Rapid</button>
+          <button type="button" data-rt="blitz" role="tab" aria-selected="false">Blitz</button>
+        </div>
+      </div>
+      <div class="chips" id="chips">
+        <button type="button" class="chip active" data-f="all">All</button>
+        <button type="button" class="chip" data-f="men">Men</button>
+        <button type="button" class="chip" data-f="women">Women</button>
+        <button type="button" class="chip" data-f="juniors">Juniors</button>
+        <button type="button" class="chip" data-f="seniors">Seniors</button>
+        <button type="button" class="chip" data-f="titled">Titled players</button>
+      </div>
+      <div class="rk-tools">
+        <span id="count-text">Loading…</span>
+        <label><input type="checkbox" id="inactive-toggle" onchange="render(true)" /> Include inactive players</label>
+      </div>
+    </div>
+
+    <div id="podium-wrap" style="display:none;">
+      <h2 class="podium-title">Top rated players</h2>
+      <div class="podium" id="podium"></div>
+    </div>
+
+    <div class="rk-card" style="margin-top:30px;">
+      <div class="rk-scroll">
+        <table class="rk" id="rk" data-rt="std">
+          <thead>
+            <tr>
+              <th class="c rkh">Rank</th>
+              <th>Player</th>
+              <th class="hide-sm">FIDE ID</th>
+              <th class="r col-std">Standard</th>
+              <th class="r col-rapid hide-sm">Rapid</th>
+              <th class="r col-blitz hide-sm">Blitz</th>
+              <th class="c hide-md">Born</th>
+              <th class="c hide-sm" style="width:84px">Profile</th>
+            </tr>
+          </thead>
+          <tbody id="rk-body"></tbody>
+        </table>
+      </div>
+      <div id="rk-empty" class="empty" style="display:none;"></div>
+    </div>
+
+    <div class="load-more-wrap" id="more-wrap" style="display:none;">
+      <button type="button" class="load-more" onclick="more()">Load more players</button>
+    </div>
+    <p class="rk-note">Ratings are updated monthly from the official FIDE rating list.</p>
+  </main>
+
+  <div id="sh-footer-slot"></div>
+
+  <script>
+    const PAGE = 20;
+    const THIS_YEAR = new Date().getFullYear();
+    const AVATAR_BG = ['#0b6b54', '#2f5d50', '#3d6b7a', '#5a4a7a', '#7a5c2e', '#1d5fa8', '#8a3f5d'];
+    const LABEL = { std: 'Standard', rapid: 'Rapid', blitz: 'Blitz' };
+
+    let DATA = { players: [] };
+    let rt = 'std', filter = 'all', shown = PAGE, list = [];
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    /* "Lastname, Firstname" → "Firstname Lastname" */
+    function niceName(n) {
+      if (!n) return '';
+      const p = n.split(',').map(s => s.trim());
+      return p.length > 1 ? `${p.slice(1).join(' ')} ${p[0]}`.trim() : n;
+    }
+    function initials(n) {
+      const w = niceName(n).split(/\s+/).filter(Boolean);
+      return ((w[0]?.[0] || '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+    }
+    function bg(id, name) {
+      let h = 0; const s = String(id || name);
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return AVATAR_BG[h % AVATAR_BG.length];
+    }
+    function titleOf(p) {
+      /* Open title wins; otherwise the women's title */
+      return p.title || p.wtitle || null;
+    }
+    function badge(p) {
+      const t = titleOf(p);
+      return t ? `<span class="tbadge t-${esc(t)}">${esc(t)}</span>` : '';
+    }
+    function fmtDate(iso) {
+      if (!iso) return null;
+      const d = new Date(iso + 'T00:00:00');
+      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function passes(p) {
+      switch (filter) {
+        case 'men':     return p.sex === 'M';
+        case 'women':   return p.sex === 'F';
+        case 'juniors': return p.born && (THIS_YEAR - p.born) <= 20;
+        case 'seniors': return p.born && (THIS_YEAR - p.born) >= 50;
+        case 'titled':  return !!(p.title || p.wtitle);
+        default:        return true;
+      }
+    }
+
+    function build() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const inc = document.getElementById('inactive-toggle').checked;
+      list = DATA.players
+        .filter(p => (p[rt] || /^\d+$/.test(q)) && (inc || q || !p.inactive) && passes(p) &&
+                     (!q || niceName(p.name).toLowerCase().includes(q) || String(p.id || '').includes(q)))
+        .sort((a, b) => ((b[rt] || 0) - (a[rt] || 0)) || a.name.localeCompare(b.name));
+      return q;
+    }
+
+    const EXT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+    const CROWN = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg>';
+
+    function profileUrl(p) { return p.id ? `https://ratings.fide.com/profile/${encodeURIComponent(p.id)}` : '#'; }
+    function num(v) { return v ? v : '<span class="dash">—</span>'; }
+
+    function podiumCard(p, pos) {
+      const first = pos === 1;
+      return `
+        <div class="pcard ${first ? 'first' : ''}">
+          ${first ? `<div class="crown">${CROWN}<span>Rank #1</span></div>` : `<div class="prank">#${pos}</div>`}
+          <div class="avatar" style="background:${bg(p.id, p.name)}">${esc(initials(p.name))}${badge(p)}</div>
+          <div class="meta">
+            <h3><a href="${profileUrl(p)}" target="_blank" rel="noopener">${esc(niceName(p.name))}</a></h3>
+            <div class="plabel">${LABEL[rt]} rating</div>
+          </div>
+          <div class="prating">${p[rt]}</div>
+        </div>`;
+    }
+
+    function render(reset) {
+      const q = build();
+      if (reset) shown = PAGE;
+
+      const total = list.length;
+      document.getElementById('count-text').textContent =
+        DATA.players.length === 0 ? '' : `${total.toLocaleString()} player${total === 1 ? '' : 's'} · ${LABEL[rt]}`;
+
+      /* Podium: top 3 of the current list, hidden while searching */
+      const pw = document.getElementById('podium-wrap');
+      if (!q && total >= 3) {
+        const [a, b, c] = list;
+        document.getElementById('podium').innerHTML = podiumCard(b, 2) + podiumCard(a, 1) + podiumCard(c, 3);
+        pw.style.display = 'block';
+      } else { pw.style.display = 'none'; }
+
+      /* Table */
+      const body = document.getElementById('rk-body');
+      const empty = document.getElementById('rk-empty');
+      if (total === 0) {
+        body.innerHTML = '';
+        empty.style.display = 'block';
+        empty.innerHTML = DATA.players.length === 0
+          ? '<strong>Rankings are on their way</strong>The latest FIDE ratings for Pakistani players will appear here soon.'
+          : '<strong>No players found</strong>Try a different name or clear a filter.';
+        document.getElementById('more-wrap').style.display = 'none';
+        return;
+      }
+      empty.style.display = 'none';
+      document.getElementById('rk').dataset.rt = rt;
+
+      body.innerHTML = list.slice(0, shown).map((p, i) => {
+        const rank = i + 1;
+        return `
+          <tr class="${rank <= 3 && !q ? 'top3' : ''}">
+            <td class="c rankcell"><span>${rank}</span></td>
+            <td>
+              <div class="pl">
+                <div class="av" style="background:${bg(p.id, p.name)}">${esc(initials(p.name))}</div>
+                <a href="${profileUrl(p)}" target="_blank" rel="noopener">${esc(niceName(p.name))} ${badge(p)}${p.inactive ? '<span class="inact">inactive</span>' : ''}</a>
+              </div>
+            </td>
+            <td class="hide-sm fid">${esc(p.id || '')}</td>
+            <td class="r num col-std ${rt === 'std' ? 'hl' : ''}">${num(p.std)}</td>
+            <td class="r num col-rapid hide-sm ${rt === 'rapid' ? 'hl' : ''}">${num(p.rapid)}</td>
+            <td class="r num col-blitz hide-sm ${rt === 'blitz' ? 'hl' : ''}">${num(p.blitz)}</td>
+            <td class="c num hide-md">${p.born || '<span class="dash">—</span>'}</td>
+            <td class="c hide-sm"><a class="ext" href="${profileUrl(p)}" target="_blank" rel="noopener" aria-label="FIDE profile of ${esc(niceName(p.name))}">${EXT}</a></td>
+          </tr>`;
+      }).join('');
+
+      /* header highlight follows the selected rating */
+      document.querySelectorAll('#rk thead th').forEach(th => th.classList.remove('hl'));
+      document.querySelector('#rk thead th.col-' + rt)?.classList.add('hl');
+      /* on phones only the selected rating column is shown */
+      document.querySelectorAll('#rk .col-rapid, #rk .col-blitz').forEach(el => {
+        el.classList.toggle('hide-sm', true);
+      });
+      document.querySelectorAll('#rk .col-' + rt).forEach(el => el.classList.remove('hide-sm'));
+
+      document.getElementById('more-wrap').style.display = shown < total ? 'block' : 'none';
+    }
+
+    function more() { shown += PAGE; render(false); }
+
+    document.getElementById('seg').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      rt = b.dataset.rt;
+      document.querySelectorAll('#seg button').forEach(x => {
+        const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on);
+      });
+      render(true);
+    });
+    document.getElementById('chips').addEventListener('click', e => {
+      const c = e.target.closest('.chip'); if (!c) return;
+      filter = c.dataset.f;
+      document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('active', x === c));
+      render(true);
+    });
+
+    /* Load the monthly snapshot (built by scripts/update_rankings.py) */
+    fetch('data/pak-rankings.json', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .catch(() => ({ players: [] }))
+      .then(d => {
+        DATA = d && d.players ? d : { players: [] };
+        if (DATA.updated) {
+          document.getElementById('updated-text').textContent = `Last updated: ${fmtDate(DATA.updated)} · Source: ${DATA.source || 'FIDE'}`;
+          document.getElementById('updated-badge').style.display = 'inline-flex';
+        }
+        render(true);
+      });
+  </script>
+</body>
+</html>

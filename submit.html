@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit a Tournament — ChessHub Pakistan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+      background: #f7f7f5;
+      color: #1a1a1a;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    :root {
+      --green:       #1D9E75;
+      --green-dark:  #0F6E56;
+      --green-light: #E1F5EE;
+      --green-text:  #085041;
+      --border:      rgba(0,0,0,0.10);
+      --surface:     #ffffff;
+      --bg:          #f7f7f5;
+      --muted:       #666;
+      --error:       #E24B4A;
+      --error-light: #FCEBEB;
+      --radius-sm:   8px;
+      --radius-md:   12px;
+      --radius-lg:   16px;
+    }
+
+    .site-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+
+    .back-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+      z-index: 200;
+    }
+
+    .bottom-nav .bn-inner { display: flex; justify-content: space-around; }
+
+    .bottom-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: #999;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .bottom-nav a .bn-icon { font-size: 18px; }
+    .bottom-nav a.active { color: var(--green); }
+
+    .page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 6px; }
+    .page-header p  { font-size: 15px; color: var(--muted); }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+    }
+
+    .section {
+      margin-bottom: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--green);
+      margin-bottom: 18px;
+    }
+
+    .field { margin-bottom: 18px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    label .req  { color: var(--error); margin-left: 2px; }
+    label .hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+    input[type=text],
+    input[type=url],
+    input[type=tel],
+    input[type=email],
+    input[type=date],
+    input[type=number],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid rgba(0,0,0,0.15);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg);
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--green);
+      background: #fff;
+    }
+
+    input.error, select.error { border-color: var(--error); background: var(--error-light); }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+    /* Pills */
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.15);
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+
+    .pill:hover  { border-color: var(--green); color: var(--green-text); }
+    .pill.active { background: var(--green-light); border-color: #5DCAA5; color: var(--green-text); }
+    .pills.error { outline: 2px solid var(--error); border-radius: 8px; padding: 4px; }
+
+    /* Mode tabs (Tournament / Club / My listings) */
+    .mode-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .mode-tabs .pill { padding: 8px 18px; font-size: 14px; }
+    /* Tournament and club posting are separate pages now; the tab row only appears for the admin */
+    #mode-tabs { display: none !important; }  /* each action has its own page now: ?mode=club, ?mode=admin */
+
+    /* Toggle */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: var(--bg);
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: var(--radius-sm);
+    }
+
+    .toggle-label { font-size: 14px; font-weight: 500; }
+    .toggle-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toggle-switch {
+      width: 44px;
+      height: 26px;
+      background: #ccc;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .toggle-switch.on { background: var(--green); }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: left 0.2s;
+    }
+
+    .toggle-switch.on::after { left: 21px; }
+
+    /* Upload */
+    .upload-box {
+      border: 2px dashed rgba(0,0,0,0.15);
+      border-radius: var(--radius-md);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+    }
+
+    .upload-box:hover    { border-color: var(--green); background: var(--green-light); }
+    .upload-box.uploaded { border-style: solid; border-color: var(--green); background: var(--green-light); }
+
+    .upload-box input[type=file] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon    { font-size: 28px; margin-bottom: 6px; }
+    .upload-text    { font-size: 14px; font-weight: 500; }
+    .upload-sub     { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .upload-success { font-size: 13px; color: var(--green-text); font-weight: 500; margin-top: 6px; display: none; }
+
+    .field-hint { font-size: 12px; color: var(--muted); margin-top: 5px; }
+    .pin-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pin-btn { font: inherit; font-size: 13.5px; font-weight: 500; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--green); background: var(--green); color: #fff; cursor: pointer; }
+    .pin-btn.ghost { background: transparent; color: var(--green-text); }
+    .pin-btn:disabled { opacity: .6; cursor: wait; }
+    #pin-box { margin-top: 10px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .pin-search { display: flex; gap: 8px; padding: 10px; background: var(--green-light); }
+    .pin-search input { flex: 1; min-width: 0; }
+    #pin-map { height: 300px; }
+    #pin-box .field-hint { padding: 8px 12px 10px; margin: 0; }
+    .dup-box { margin-top: 20px; padding: 14px 16px; border-radius: 12px; border: 1px solid #e0a3a3; background: #fdf0f0; color: #7a1f1f; font-size: 14px; line-height: 1.5; }
+    .dup-box a { color: #7a1f1f; font-weight: 600; text-decoration: underline; }
+    html[data-theme="dark"] .dup-box { background: #3a1d1d; color: #f3c9c9; border-color: #7a3b3b; }
+    html[data-theme="dark"] .dup-box a { color: #f3c9c9; }
+
+    /* Submit */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 28px;
+      transition: background 0.15s;
+    }
+
+    .submit-btn:hover     { background: var(--green-dark); }
+    .submit-btn:disabled  { background: #aaa; cursor: not-allowed; }
+
+    .cancel-edit-btn {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .cancel-edit-btn:hover { background: #f0f0ee; }
+
+    .form-note { font-size: 12px; color: var(--muted); text-align: center; margin-top: 10px; }
+
+    .editing-banner {
+      background: var(--green-light);
+      border: 1px solid #9FE1CB;
+      color: var(--green-text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+    }
+
+    /* Auth gate */
+    .auth-gate {
+      text-align: center;
+      padding: 56px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .auth-gate-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      margin: 0 auto 20px;
+    }
+
+    .auth-gate h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .auth-gate p  { font-size: 15px; color: var(--muted); margin-bottom: 28px; }
+
+    .google-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 22px;
+      background: #fff;
+      border: 1px solid rgba(0,0,0,0.18);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a1a;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .google-btn:hover { background: #f7f7f7; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .google-btn svg { width: 18px; height: 18px; }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .user-bar img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+    }
+
+    .user-bar .sign-out-link {
+      color: var(--muted);
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .user-bar .sign-out-link:hover { color: #1a1a1a; }
+
+    /* My listings */
+    .listing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .listing-info { flex: 1; min-width: 180px; }
+    .listing-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+    .listing-meta  { font-size: 13px; color: var(--muted); }
+
+    .listing-type-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-right: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .listing-type-tournament { background: var(--green-light); color: var(--green-text); }
+    .listing-type-club       { background: #EEEDFE; color: #3C3489; }
+
+    .listing-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .listing-actions button {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #1a1a1a;
+    }
+
+    .listing-actions .edit-btn:hover   { border-color: var(--green); color: var(--green-text); }
+    .listing-actions .delete-btn       { color: var(--error); }
+    .listing-actions .delete-btn:hover { background: var(--error-light); border-color: var(--error); }
+
+    .listings-empty {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Success */
+    .success-screen {
+      display: none;
+      text-align: center;
+      padding: 48px 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    .success-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .success-icon svg { width: 28px; height: 28px; }
+
+    .icon-check {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-check svg { width: 18px; height: 18px; }
+
+    .success-screen h2 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+    .success-screen p  { font-size: 15px; color: var(--muted); margin-bottom: 24px; }
+    .success-screen a, .success-screen button.link-btn {
+      display: inline-block;
+      padding: 10px 24px;
+      background: var(--green);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      font-size: 14px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      margin: 0 4px;
+    }
+
+    @media (max-width: 600px) {
+      .site-nav { padding: 12px 16px; }
+      .bottom-nav { display: block; }
+      .page { padding: 24px 16px 48px; }
+      .form-card { padding: 20px 16px; }
+      .listing-card { flex-direction: column; align-items: stretch; }
+      .listing-actions { width: 100%; }
+      .listing-actions button { flex: 1; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="assets/venue-map.css" />
+</head>
+<body>
+  <script src="assets/site.js"></script>
+
+
+<div class="page">
+  <div class="page-header">
+    <h1 id="page-title">Post a tournament</h1>
+    <p id="page-subtitle">Fill in the details — your tournament goes live on the homepage immediately.</p>
+  </div>
+
+  <!-- Shown while we check if a session exists -->
+  <div class="state-msg" id="auth-loading" style="text-align:center;padding:60px 20px;color:var(--muted);">Checking sign-in status...</div>
+
+  <!-- Shown if NOT signed in -->
+  <div class="auth-gate" id="auth-gate" style="display:none;">
+    <div class="auth-gate-icon">🔒</div>
+    <h2>Sign in to post a tournament</h2>
+    <p>We ask organizers to sign in with Google so listings stay accountable. Browsing tournaments never requires sign-in.</p>
+    <button type="button" class="google-btn" onclick="signInWithGoogle()">
+      <svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.6 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11.1 0 20-8.9 20-20 0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 18.9 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4c-7.7 0-14.3 4.4-17.7 10.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-1.8 13.8-4.9l-6.4-5.2c-2 1.4-4.6 2.3-7.4 2.3-5.3 0-9.7-3.4-11.3-8.1l-6.6 5.1C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.4-2.3 4.4-4.3 5.9l6.4 5.2C40.9 36.4 44 30.7 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
+      Sign in with Google
+    </button>
+  </div>
+
+  <!-- Shown if signed in -->
+  <div id="auth-content" style="display:none;">
+
+    <div class="user-bar">
+      <img id="user-avatar" src="" alt="" />
+      <span id="user-email"></span>
+      <button type="button" class="sign-out-link" onclick="signOut()">Sign out</button>
+    </div>
+
+    <div class="mode-tabs" id="mode-tabs">
+      <button type="button" class="pill active" data-value="tournament">Post a tournament</button>
+      <button type="button" class="pill" data-value="club">Feature your club</button>
+      <button type="button" class="pill" data-value="mine">My listings</button>
+      <button type="button" class="pill" data-value="admin" id="admin-tab-btn" style="display:none;">⭐ Feature tournaments</button>
+    </div>
+
+    <!-- ═══════════ TOURNAMENT FORM ═══════════ -->
+    <div class="form-card" id="tournament-form">
+
+      <div class="editing-banner" id="t-editing-banner" style="display:none;">
+        ✏️ Editing your tournament — changes will update the live listing.
+      </div>
+
+      <!-- Type -->
+      <div class="section">
+        <div class="section-title">Tournament type</div>
+        <div class="pills" id="pills-type">
+          <button type="button" class="pill active" data-value="In-person">In-person</button>
+          <button type="button" class="pill"        data-value="Online">Online</button>
+        </div>
+      </div>
+
+      <!-- Posting as club or individually -->
+      <div class="section" id="club-posting-section" style="display:none;">
+        <div class="section-title">Posting as</div>
+        <div class="pills" id="pills-club-as">
+          <button type="button" class="pill active" data-value="">Individually</button>
+        </div>
+        <div class="field-hint">Posting as a club shows the club's name and logo as the organizer, and the tournament will also appear on the club's page.</div>
+      </div>
+
+      <!-- Basic info -->
+      <div class="section">
+        <div class="section-title">Basic information</div>
+
+        <div class="field">
+          <label>Tournament name <span class="req">*</span></label>
+          <input type="text" id="f-name" placeholder="e.g. Islamabad Open 2025" />
+        </div>
+
+        <div class="field">
+          <label>Organizer / club <span class="req">*</span></label>
+          <input type="text" id="f-organizer" placeholder="e.g. Pakistan Chess Federation" />
+        </div>
+
+        <div class="field">
+          <label>Description <span class="hint">(optional)</span></label>
+          <textarea id="f-description" placeholder="Prize fund, number of rounds, any other details..."></textarea>
+        </div>
+      </div>
+
+      <!-- Date & location -->
+      <div class="section">
+        <div class="section-title" id="sec-location-title">Date & location</div>
+
+        <div class="row">
+          <div class="field">
+            <label>Start date <span class="req">*</span></label>
+            <input type="date" id="f-start-date" />
+          </div>
+          <div class="field">
+            <label>End date <span class="hint">(if multi-day)</span></label>
+            <input type="date" id="f-end-date" />
+          </div>
+        </div>
+
+        <!-- In-person fields -->
+        <div id="inperson-fields">
+          <div class="field">
+            <label>City <span class="req">*</span></label>
+            <select id="f-city">
+              <option value="">Select a city</option>
+              <option>Islamabad</option>
+              <option>Rawalpindi</option>
+              <option>Lahore</option>
+              <option>Karachi</option>
+              <option>Peshawar</option>
+              <option>Quetta</option>
+              <option>Faisalabad</option>
+              <option>Multan</option>
+              <option>Sialkot</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Venue / address <span class="req">*</span></label>
+            <input type="text" id="f-venue" placeholder="e.g. PCSF Hall, G-7, Islamabad" />
+          </div>
+        </div>
+
+        <div class="field" id="pin-field">
+          <label>Pin the venue on the map <span class="hint">(recommended, players see a map and get directions)</span></label>
+          <div class="pin-actions">
+            <button type="button" class="pin-btn" id="pin-open">📍 Choose on map</button>
+            <button type="button" class="pin-btn ghost" id="pin-clear" style="display:none">Remove pin</button>
+            <span class="field-hint" id="pin-status" style="margin:0">No pin set.</span>
+          </div>
+          <div id="pin-box" style="display:none">
+            <div class="pin-search">
+              <input type="text" id="pin-q" placeholder="Search the venue, e.g. PCSF Hall G-7 Islamabad" />
+              <button type="button" class="pin-btn" id="pin-find">Find</button>
+            </div>
+            <div id="pin-map"></div>
+            <div class="field-hint">Click the map or drag the pin to the exact spot.</div>
+          </div>
+        </div>
+
+        <!-- Online fields -->
+        <div id="online-fields" style="display:none">
+          <div class="field">
+            <label>Platform <span class="req">*</span></label>
+            <div class="pills" id="pills-platform">
+              <button type="button" class="pill" data-value="Chess.com">Chess.com</button>
+              <button type="button" class="pill" data-value="Lichess">Lichess</button>
+              <button type="button" class="pill" data-value="Other">Other</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Arena / tournament link <span class="hint">(optional)</span></label>
+            <input type="url" id="f-arena-link" placeholder="https://lichess.org/tournament/..." />
+            <div class="field-hint">Leave blank if you prefer to share the link privately with registered players.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format -->
+      <div class="section">
+        <div class="section-title">Format</div>
+
+        <div class="field">
+          <label>Time control <span class="req">*</span></label>
+          <div class="pills" id="pills-format">
+            <button type="button" class="pill" data-value="Classical">Classical</button>
+            <button type="button" class="pill" data-value="Rapid">Rapid</button>
+            <button type="button" class="pill" data-value="Blitz">Blitz</button>
+            <button type="button" class="pill" data-value="Bullet">Bullet</button>
+            <button type="button" class="pill" data-value="Mixed">Mixed</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Time control details <span class="hint">(optional)</span></label>
+          <input type="text" id="f-time-control" placeholder="e.g. 90 min + 30 sec increment" />
+        </div>
+
+        <div class="field">
+          <label>Who can play? <span class="req">*</span></label>
+          <div class="pills" id="pills-eligibility">
+            <button type="button" class="pill" data-value="Open to all">Open to all</button>
+            <button type="button" class="pill" data-value="Under-18">Under-18</button>
+            <button type="button" class="pill" data-value="Under-12">Under-12</button>
+            <button type="button" class="pill" data-value="Women only">Women only</button>
+            <button type="button" class="pill" data-value="Juniors">Juniors</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">FIDE rated tournament</div>
+              <div class="toggle-sub">Will this count towards official FIDE ratings?</div>
+            </div>
+            <button type="button" class="toggle-switch" id="toggle-fide" aria-pressed="false" aria-label="FIDE rated"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Poster & contact -->
+      <div class="section">
+        <div class="section-title">Poster & contact</div>
+
+        <div class="field">
+          <label>Tournament poster <span class="hint">(optional but recommended)</span></label>
+          <div class="upload-box" id="upload-box">
+            <input type="file" id="f-poster" accept="image/*" />
+            <div class="upload-icon" id="upload-icon">📋</div>
+            <div class="upload-text" id="upload-text">Click to upload your poster</div>
+            <div class="upload-sub">JPG or PNG — max 5 MB</div>
+            <div class="upload-success" id="upload-success"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Contact name <span class="req">*</span></label>
+            <input type="text" id="f-contact-name" placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label>WhatsApp / phone <span class="req">*</span></label>
+            <input type="tel" id="f-contact-phone" placeholder="+92 300 0000000" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email address <span class="hint">(optional)</span></label>
+          <input type="email" id="f-contact-email" placeholder="organizer@example.com" />
+        </div>
+
+        <div class="field">
+          <label>Entry fee</label>
+          <input type="text" id="f-entry-fee" placeholder="e.g. Rs. 500 per player — or write Free" />
+        </div>
+      </div>
+
+      <!-- Registration -->
+      <div class="section">
+        <div class="section-title">Player registration</div>
+
+        <div class="field">
+          <label>Google Form link <span class="hint">(optional)</span></label>
+          <input type="url" id="f-reg-link" placeholder="https://forms.gle/... or https://docs.google.com/forms/..." />
+          <div class="field-hint" id="reg-link-hint">A <b>Register</b> button appears on your tournament card only when you add a Google Form link here. It takes players straight to your form. No link = no Register button.</div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label>Registration deadline <span class="hint">(optional)</span></label>
+            <input type="date" id="f-reg-deadline" />
+          </div>
+          <div class="field">
+            <label>Max players <span class="hint">(optional)</span></label>
+            <input type="number" id="f-max-players" placeholder="e.g. 64" min="2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">Registration is open</div>
+              <div class="toggle-sub">Turn off if registration hasn't opened yet or spots are full.</div>
+            </div>
+            <button type="button" class="toggle-switch on" id="toggle-reg" aria-pressed="true" aria-label="Registration open"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dup-box" id="dup-box" style="display:none" role="alert"></div>
+      <button type="button" class="submit-btn" id="t-submit-btn" onclick="submitTournamentForm()">Submit tournament →</button>
+      <button type="button" class="cancel-edit-btn" id="t-cancel-btn" style="display:none;" onclick="cancelTournamentEdit()">Cancel edit</button>
+      <p class="form-note">Your tournament goes live immediately once all required fields are filled.</p>
+    </div>
+
+    <!-- ═══════════ CLUB FORM ═══════════ -->
+    <div class="form-card" id="club-form" style="display:none;">
+
+      <div class="editing-banner" id="c-editing-banner" style="display:none;">
+        ✏️ Editing your club — changes will update the live listing.
+      </div>
+
+      <div class="section">
+        <div class="section-title">Club details</div>
+
+        <div class="field">
+          <label>Club name <span class="req">*</span></label>
+          <input type="text" id="c-name" placeholder="e.g. Lahore Chess Club" />
+        </div>
+
+        <div class="field">
+          <label>City <span class="hint">(optional)</span></label>
+          <select id="c-city">
+            <option value="">Select a city</option>
+            <option>Islamabad</option>
+            <option>Rawalpindi</option>
+            <option>Lahore</option>
+            <option>Karachi</option>
+            <option>Peshawar</option>
+            <option>Quetta</option>
+            <option>Faisalabad</option>
+            <option>Multan</option>
+            <option>Sialkot</option>
+            <option>Online / nationwide</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Short description <span class="hint">(optional)</span></label>
+          <textarea id="c-description" placeholder="What's the club about? Who can join? Meeting schedule, etc."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Club logo <span class="hint">(optional)</span></label>
+          <div class="upload-box" id="c-upload-box">
+            <input type="file" id="c-logo" accept="image/*" />
+            <div class="upload-icon" id="c-upload-icon">📋</div>
+            <div class="upload-text" id="c-upload-text">Click to upload your logo</div>
+            <div class="upload-sub">JPG or PNG — max 5 MB</div>
+            <div class="upload-success" id="c-upload-success"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Where can people find you?</div>
+        <div class="field-hint" style="margin-top:-10px;margin-bottom:16px;">Add at least one — Instagram, WhatsApp channel, or your Chess.com club.</div>
+
+        <div class="field">
+          <label>Instagram page link <span class="hint">(optional)</span></label>
+          <input type="url" id="c-instagram" placeholder="https://instagram.com/yourclub" />
+        </div>
+
+        <div class="field">
+          <label>WhatsApp channel / group link <span class="hint">(optional)</span></label>
+          <input type="url" id="c-whatsapp" placeholder="https://chat.whatsapp.com/..." />
+        </div>
+
+        <div class="field">
+          <label>Chess.com club name <span class="hint">(optional)</span></label>
+          <input type="text" id="c-chesscom" placeholder="e.g. lahore-chess-club" />
+          <div class="field-hint">Just the club's name/slug as it appears in its chess.com URL.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Founders</div>
+        <div class="field-hint" style="margin-top:-10px;margin-bottom:16px;">Add everyone who founded the club. They are shown on the club page.</div>
+        <div id="c-founders"></div>
+        <button type="button" class="cancel-edit-btn" style="margin-top:6px" onclick="addFounderRow('')">+ Add another founder</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Contact</div>
+        <div class="row">
+          <div class="field">
+            <label>Contact name <span class="req">*</span></label>
+            <input type="text" id="c-contact-name" placeholder="Your name" />
+          </div>
+          <div class="field">
+            <label>WhatsApp / phone <span class="req">*</span></label>
+            <input type="tel" id="c-contact-phone" placeholder="+92 300 0000000" />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="submit-btn" id="c-submit-btn" onclick="submitClubForm()">Submit club →</button>
+      <button type="button" class="cancel-edit-btn" id="c-cancel-btn" style="display:none;" onclick="cancelClubEdit()">Cancel edit</button>
+      <p class="form-note">Your club goes live on the homepage immediately once required fields are filled.</p>
+    </div>
+
+    <!-- ═══════════ MY LISTINGS ═══════════ -->
+    <div class="form-card" id="mine-tab" style="display:none;">
+      <div class="section" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+        <div class="section-title">Your tournaments & clubs</div>
+        <div id="mine-list">
+          <p class="listings-empty">Loading your listings...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ ADMIN: FEATURE TOURNAMENTS ═══════════ -->
+    <div class="form-card" id="admin-tab" style="display:none;">
+      <div class="section" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+        <div class="section-title">All tournaments</div>
+        <div class="field-hint" style="margin-top:-10px;margin-bottom:16px;">Pick one tournament to show in the large homepage banner. Featuring a new one automatically unfeatures the last.</div>
+        <div id="admin-list">
+          <p class="listings-empty">Loading tournaments...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg></div>
+      <h2 id="success-title">Tournament listed!</h2>
+      <p id="success-text">Players across Pakistan can now find it.</p>
+      <a href="index.html">Back to homepage →</a>
+      <button type="button" class="link-btn" onclick="backToMyListings()">View my account →</button>
+    </div>
+
+  </div> <!-- /auth-content -->
+
+</div>
+
+<div id="sh-footer-slot"></div>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/venue-map.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://nflnwkmypkkwoegesxvi.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let editingTournamentId = null; // non-null while editing an existing tournament
+  let editingClubId = null;       // non-null while editing an existing club
+  let userClubs = [];             // clubs owned by the signed-in user
+  let selectedClubId = null;      // club chosen to post the current tournament as, or null for individual
+
+  const ADMIN_EMAIL = 'shafaysami16@gmail.com';
+
+  /* ══════════════ AUTH ══════════════ */
+
+  function showAuthGate() {
+    document.getElementById('auth-loading').style.display = 'none';
+    document.getElementById('auth-content').style.display = 'none';
+    document.getElementById('auth-gate').style.display = 'block';
+  }
+
+  function showAuthContent(user) {
+    currentUser = user;
+    document.getElementById('auth-loading').style.display = 'none';
+    document.getElementById('auth-gate').style.display = 'none';
+    document.getElementById('auth-content').style.display = 'block';
+
+    const avatar = user.user_metadata?.avatar_url || '';
+    const name   = user.user_metadata?.full_name || user.email || '';
+    document.getElementById('user-avatar').src = avatar;
+    document.getElementById('user-avatar').style.display = avatar ? 'inline-block' : 'none';
+    document.getElementById('user-email').textContent = name;
+
+    const isAdmin = !!(user.email && user.email.toLowerCase() === ADMIN_EMAIL);
+    document.getElementById('admin-tab-btn').style.display = isAdmin ? 'inline-flex' : 'none';
+    document.getElementById('mode-tabs').classList.toggle('admin-only', isAdmin);
+
+    setFounders([]);
+    loadUserClubs();
+    handleDeepLinkEdit();
+  }
+
+  function handleDeepLinkEdit() {
+    const params = new URLSearchParams(window.location.search);
+    const tId = params.get('edit_tournament');
+    const cId = params.get('edit_club');
+    const mode = params.get('mode') || (window.location.hash === '#club' ? 'club' : '');
+    const admin = !!(currentUser && currentUser.email && currentUser.email.toLowerCase() === ADMIN_EMAIL);
+    if (tId) {
+      editTournament(tId);
+    } else if (cId) {
+      editClub(cId);
+    } else if (mode === 'club') {
+      setMode('club');
+    } else if (mode === 'admin' && admin) {
+      setMode('admin');
+    }
+  }
+
+  async function signInWithGoogle() {
+    await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.href }
+    });
+  }
+
+  async function signOut() {
+    currentUser = null;
+    await sb.auth.signOut();
+    showAuthGate();
+  }
+
+  async function checkSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session && session.user) {
+      showAuthContent(session.user);
+    } else {
+      showAuthGate();
+    }
+  }
+
+  sb.auth.onAuthStateChange((_event, session) => {
+    if (session && session.user) {
+      showAuthContent(session.user);
+    } else {
+      showAuthGate();
+    }
+  });
+
+  checkSession();
+
+  /* ══════════════ MODE TABS ══════════════ */
+
+  function setMode(mode) {
+    document.getElementById('tournament-form').style.display = mode === 'tournament' ? 'block' : 'none';
+    document.getElementById('club-form').style.display       = mode === 'club'       ? 'block' : 'none';
+    document.getElementById('mine-tab').style.display         = mode === 'mine'       ? 'block' : 'none';
+    document.getElementById('admin-tab').style.display        = mode === 'admin'      ? 'block' : 'none';
+    document.getElementById('success-screen').style.display   = 'none';
+
+    document.querySelectorAll('#mode-tabs .pill').forEach(p =>
+      p.classList.toggle('active', p.dataset.value === mode)
+    );
+
+    const titles = {
+      tournament: ['Post a tournament', "Fill in the details — your tournament goes live on the homepage immediately."],
+      club:       ['Feature your club', 'Share your Instagram, WhatsApp channel, or Chess.com club so players can find and join you.'],
+      mine:       ['My listings', 'Edit or remove tournaments and clubs you\u2019ve posted.'],
+      admin:      ['Feature a tournament', 'Choose one tournament to highlight in the large homepage banner.']
+    };
+    document.getElementById('page-title').textContent = titles[mode][0];
+    document.getElementById('page-subtitle').textContent = titles[mode][1];
+
+    if (mode === 'mine') loadMyListings();
+    if (mode === 'admin') loadAdminList();
+  }
+
+  document.getElementById('mode-tabs').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    setMode(pill.dataset.value);
+  });
+
+
+  function backToMyListings() { window.location.href = 'account.html'; }
+
+  /* ── Pill groups ── */
+  function initPills(groupId, single) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (single) group.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.toggle('active');
+        group.classList.remove('error');
+      });
+    });
+  }
+
+  function getActivePill(groupId) {
+    const active = document.querySelector('#' + groupId + ' .pill.active');
+    return active ? active.dataset.value : null;
+  }
+
+  function setActivePill(groupId, value) {
+    document.querySelectorAll('#' + groupId + ' .pill').forEach(p =>
+      p.classList.toggle('active', p.dataset.value === value)
+    );
+  }
+
+  initPills('pills-type', true);
+  initPills('pills-format', true);
+  initPills('pills-eligibility', true);
+  initPills('pills-platform', true);
+
+  /* ── Posting as club or individually ── */
+  async function loadUserClubs() {
+    if (!currentUser) return;
+    const { data, error } = await sb.from('clubs').select('id,name,logo_url').eq('user_id', currentUser.id);
+    userClubs = (!error && data) ? data : [];
+    renderClubPills();
+  }
+
+  function renderClubPills() {
+    const section  = document.getElementById('club-posting-section');
+    const pillsWrap = document.getElementById('pills-club-as');
+    if (userClubs.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    section.style.display = 'block';
+    pillsWrap.innerHTML = '<button type="button" class="pill active" data-value="">Individually</button>' +
+      userClubs.map(c =>
+        `<button type="button" class="pill" data-value="${c.id}" data-name="${(c.name || '').replace(/"/g, '&quot;')}">${c.name}</button>`
+      ).join('');
+    syncClubPillSelection();
+  }
+
+  function syncClubPillSelection() {
+    document.querySelectorAll('#pills-club-as .pill').forEach(p =>
+      p.classList.toggle('active', (p.dataset.value || null) === selectedClubId)
+    );
+    const orgField = document.getElementById('f-organizer');
+    const activeClub = userClubs.find(c => c.id === selectedClubId);
+    if (activeClub) {
+      orgField.value = activeClub.name;
+      orgField.readOnly = true;
+      orgField.style.background = '#eee';
+    } else {
+      orgField.readOnly = false;
+      orgField.style.background = '';
+    }
+  }
+
+  document.getElementById('pills-club-as').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    selectedClubId = pill.dataset.value || null;
+    syncClubPillSelection();
+  });
+
+  /* ── Tournament type switch ── */
+  document.getElementById('pills-type').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    const isOnline = pill.dataset.value === 'Online';
+    document.getElementById('inperson-fields').style.display = isOnline ? 'none' : 'block';
+    document.getElementById('online-fields').style.display   = isOnline ? 'block' : 'none';
+    document.getElementById('sec-location-title').textContent = isOnline ? 'Date & platform' : 'Date & location';
+  });
+
+  /* ── Toggles ── */
+  function initToggle(id) {
+    document.getElementById(id).addEventListener('click', function() {
+      this.classList.toggle('on');
+      this.setAttribute('aria-pressed', this.classList.contains('on'));
+    });
+  }
+
+  initToggle('toggle-fide');
+  initToggle('toggle-reg');
+
+  function setToggle(id, on) {
+    const el = document.getElementById(id);
+    el.classList.toggle('on', !!on);
+    el.setAttribute('aria-pressed', !!on);
+  }
+
+  /* ── Shared icons ── */
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#0F6E56" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6"></polyline></svg>';
+
+  /* ── File upload previews ── */
+  document.getElementById('f-poster').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const box = document.getElementById('upload-box');
+    const icon = document.getElementById('upload-icon');
+    const text = document.getElementById('upload-text');
+    const success = document.getElementById('upload-success');
+    box.classList.add('uploaded');
+    icon.innerHTML = CHECK_SVG;
+    text.textContent = 'Poster uploaded';
+    success.style.display = 'block';
+    success.textContent = '✓ ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+  });
+
+
+  document.getElementById('c-logo').addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const box = document.getElementById('c-upload-box');
+    const icon = document.getElementById('c-upload-icon');
+    const text = document.getElementById('c-upload-text');
+    const success = document.getElementById('c-upload-success');
+    box.classList.add('uploaded');
+    icon.innerHTML = CHECK_SVG;
+    text.textContent = 'Logo uploaded';
+    success.style.display = 'block';
+    success.textContent = '✓ ' + file.name + ' (' + (file.size / 1024).toFixed(0) + ' KB)';
+  });
+
+  /* ── Validation helpers ── */
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  function isGoogleFormLink(u) {
+    try {
+      const x = new URL(u);
+      if (x.protocol !== 'https:' && x.protocol !== 'http:') return false;
+      const h = x.hostname.toLowerCase();
+      if (h === 'forms.gle') return x.pathname.length > 1;
+      if (h === 'docs.google.com' || h === 'forms.google.com' || h === 'www.google.com') return /\/forms\//.test(x.pathname);
+      return false;
+    } catch (e) { return false; }
+  }
+
+  function markError(id) {
+    const el = document.getElementById(id);
+    el.classList.add('error');
+    el.addEventListener('input', () => el.classList.remove('error'), { once: true });
+    el.addEventListener('change', () => el.classList.remove('error'), { once: true });
+  }
+
+  function markPillError(groupId) {
+    document.getElementById(groupId).classList.add('error');
+  }
+
+  function resetTournamentForm() {
+    document.getElementById('f-name').value = '';
+    document.getElementById('f-organizer').value = '';
+    document.getElementById('f-description').value = '';
+    document.getElementById('f-start-date').value = '';
+    document.getElementById('f-end-date').value = '';
+    document.getElementById('f-city').value = '';
+    document.getElementById('f-venue').value = '';
+    clearPin();
+    document.getElementById('pin-box').style.display = 'none';
+    document.getElementById('pin-q').value = '';
+    document.getElementById('dup-box').style.display = 'none';
+    window.__dupAcknowledged = false;
+    document.getElementById('f-arena-link').value = '';
+    document.getElementById('f-time-control').value = '';
+    document.getElementById('f-contact-name').value = '';
+    document.getElementById('f-contact-phone').value = '';
+    document.getElementById('f-contact-email').value = '';
+    document.getElementById('f-entry-fee').value = '';
+    document.getElementById('f-reg-link').value = '';
+    document.getElementById('f-reg-deadline').value = '';
+    document.getElementById('f-max-players').value = '';
+    setActivePill('pills-type', 'In-person');
+    document.getElementById('inperson-fields').style.display = 'block';
+    document.getElementById('online-fields').style.display = 'none';
+    setActivePill('pills-format', null);
+    setActivePill('pills-eligibility', null);
+    setActivePill('pills-platform', null);
+    setToggle('toggle-fide', false);
+    setToggle('toggle-reg', true);
+    document.getElementById('upload-box').classList.remove('uploaded');
+    document.getElementById('upload-icon').textContent = '📋';
+    document.getElementById('upload-text').textContent = 'Click to upload your poster';
+    document.getElementById('upload-success').style.display = 'none';
+    document.getElementById('f-poster').value = '';
+    selectedClubId = null;
+    document.getElementById('f-organizer').readOnly = false;
+    document.getElementById('f-organizer').style.background = '';
+    syncClubPillSelection();
+  }
+
+  function addFounderRow(v) {
+    const box = document.getElementById('c-founders');
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px';
+    row.innerHTML = '<input type="text" class="c-founder" placeholder="Founder name" style="flex:1" />' +
+      '<button type="button" class="cancel-edit-btn" style="width:auto;margin:0;padding:0 14px" onclick="removeFounderRow(this)" aria-label="Remove founder">\u2715</button>';
+    row.querySelector('input').value = v || '';
+    box.appendChild(row);
+  }
+  function removeFounderRow(btn) {
+    const box = document.getElementById('c-founders');
+    btn.parentNode.remove();
+    if (!box.children.length) addFounderRow('');
+  }
+  function getFounders() {
+    return Array.from(document.querySelectorAll('.c-founder')).map(i => i.value.trim()).filter(Boolean);
+  }
+  function setFounders(list) {
+    document.getElementById('c-founders').innerHTML = '';
+    (list && list.length ? list : ['']).forEach(addFounderRow);
+  }
+
+  function resetClubForm() {
+    setFounders([]);
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-city').value = '';
+    document.getElementById('c-description').value = '';
+    document.getElementById('c-instagram').value = '';
+    document.getElementById('c-whatsapp').value = '';
+    document.getElementById('c-chesscom').value = '';
+    document.getElementById('c-contact-name').value = '';
+    document.getElementById('c-contact-phone').value = '';
+    document.getElementById('c-upload-box').classList.remove('uploaded');
+    document.getElementById('c-upload-icon').textContent = '📋';
+    document.getElementById('c-upload-text').textContent = 'Click to upload your logo';
+    document.getElementById('c-upload-success').style.display = 'none';
+    document.getElementById('c-logo').value = '';
+  }
+
+  function cancelTournamentEdit() {
+    editingTournamentId = null;
+    resetTournamentForm();
+    document.getElementById('t-editing-banner').style.display = 'none';
+    document.getElementById('t-submit-btn').textContent = 'Submit tournament →';
+    document.getElementById('t-cancel-btn').style.display = 'none';
+    window.location.href = 'account.html';
+  }
+
+  function cancelClubEdit() {
+    editingClubId = null;
+    resetClubForm();
+    document.getElementById('c-editing-banner').style.display = 'none';
+    document.getElementById('c-submit-btn').textContent = 'Submit club →';
+    document.getElementById('c-cancel-btn').style.display = 'none';
+    window.location.href = 'account.html';
+  }
+
+  /* ══════════════ SUBMIT: TOURNAMENT ══════════════ */
+
+  /* ══════════════ VENUE PIN (map) ══════════════ */
+  const CITY_CENTERS = { Islamabad:[33.6844,73.0479], Rawalpindi:[33.5651,73.0169], Lahore:[31.5204,74.3587], Karachi:[24.8607,67.0011],
+    Peshawar:[34.0151,71.5249], Quetta:[30.1798,66.9750], Faisalabad:[31.4504,73.1350], Multan:[30.1575,71.5249], Sialkot:[32.4945,74.5229] };
+  let pinLat = null, pinLng = null, pinMap = null;
+
+  function setPinStatus() {
+    document.getElementById('pin-status').textContent = pinLat == null ? 'No pin set.' : '✓ Pin set (' + pinLat.toFixed(5) + ', ' + pinLng.toFixed(5) + ')';
+    document.getElementById('pin-clear').style.display = pinLat == null ? 'none' : '';
+    document.getElementById('pin-open').textContent = pinLat == null ? '📍 Choose on map' : '📍 Adjust pin';
+  }
+  function setPin(lat, lng) { pinLat = lat; pinLng = lng; setPinStatus(); }
+  function clearPin() { pinLat = pinLng = null; if (pinMap) pinMap.clear(); setPinStatus(); }
+
+  function openPinMap() {
+    const box = document.getElementById('pin-box');
+    box.style.display = 'block';
+    const center = CITY_CENTERS[val('f-city')] || [30.3753, 69.3451];
+    if (!pinMap) {
+      pinMap = ChessMap.create(document.getElementById('pin-map'), {
+        lat: pinLat, lng: pinLng, center: center, zoom: pinLat == null ? (CITY_CENTERS[val('f-city')] ? 12 : 5) : 16,
+        pickable: true, onPick: setPin
+      });
+    } else if (pinLat == null) {
+      pinMap.map.setView(center, CITY_CENTERS[val('f-city')] ? 12 : 5);
+    } else { pinMap.setPos(pinLat, pinLng, 16); }
+    setTimeout(() => pinMap.map.invalidateSize(), 50);
+    const q = document.getElementById('pin-q');
+    if (!q.value) q.value = [val('f-venue'), val('f-city')].filter(Boolean).join(', ');
+  }
+
+  async function findOnMap() {
+    const q = document.getElementById('pin-q').value.trim();
+    if (!q) return;
+    const b = document.getElementById('pin-find'); b.disabled = true; b.textContent = 'Searching…';
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pk&q=' + encodeURIComponent(q));
+      const j = await r.json();
+      if (j && j[0]) { const la = parseFloat(j[0].lat), ln = parseFloat(j[0].lon); pinMap.setPos(la, ln, 17); setPin(la, ln); }
+      else document.getElementById('pin-status').textContent = 'Not found. Click the map to place the pin yourself.';
+    } catch (e) { document.getElementById('pin-status').textContent = 'Search is unavailable. Click the map to place the pin yourself.'; }
+    b.disabled = false; b.textContent = 'Find';
+  }
+  document.getElementById('pin-open').addEventListener('click', openPinMap);
+  document.getElementById('pin-find').addEventListener('click', findOnMap);
+  document.getElementById('pin-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findOnMap(); } });
+  document.getElementById('pin-clear').addEventListener('click', clearPin);
+
+  /* ══════════════ DUPLICATE CHECK (poster fingerprints) ══════════════ */
+  async function fileSha256(file) {
+    try {
+      const d = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+      return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) { return null; }
+  }
+  // 64-bit "difference hash": survives resizing, screenshots and re-compression
+  async function fileDHash(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const c = document.createElement('canvas'); c.width = 9; c.height = 8;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(bmp, 0, 0, 9, 8);
+      const px = x.getImageData(0, 0, 9, 8).data;
+      const g = (cx, cy) => { const i = (cy * 9 + cx) * 4; return 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; };
+      let bits = '';
+      for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 8; cx++) bits += g(cx, cy) > g(cx + 1, cy) ? '1' : '0';
+      let hex = ''; for (let i = 0; i < 64; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+      return hex;
+    } catch (e) { return null; }
+  }
+  function escHTML(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
+  function showDup(list, hard) {
+    const box = document.getElementById('dup-box');
+    box.innerHTML = '<b>' + (hard ? 'This tournament is already listed.' : 'Please check: a similar tournament exists.') + '</b><br>' +
+      list.map(d => escHTML(d.reason) + ' <a href="tournament.html?id=' + encodeURIComponent(d.id) + '" target="_blank" rel="noopener">' + escHTML(d.name) + '</a>').join('<br>') +
+      (hard ? '<br>If this is a different event, change its name, date or venue and submit again. If the listing is yours, edit it from your account page.' : '');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  async function findDuplicates(args) {
+    try {
+      const { data, error } = await sb.rpc('tournament_dup_check', args);
+      if (error) return [];
+      return data || [];
+    } catch (e) { return []; }
+  }
+
+  async function submitTournamentForm() {
+    let ok = true;
+    const isOnline = getActivePill('pills-type') === 'Online';
+
+    if (!val('f-name'))         { markError('f-name');         ok = false; }
+    if (!val('f-organizer'))    { markError('f-organizer');    ok = false; }
+    if (!val('f-start-date'))   { markError('f-start-date');   ok = false; }
+    if (!val('f-contact-name')) { markError('f-contact-name'); ok = false; }
+    if (!val('f-contact-phone')){ markError('f-contact-phone');ok = false; }
+
+    const regLink = val('f-reg-link');
+    if (regLink && !isGoogleFormLink(regLink)) {
+      markError('f-reg-link');
+      document.getElementById('reg-link-hint').innerHTML = '<span style="color:var(--error);font-weight:600;">That is not a Google Form link. Paste the form link, e.g. https://forms.gle/xxxx or https://docs.google.com/forms/...</span>';
+      ok = false;
+    }
+
+    if (!isOnline) {
+      if (!val('f-city'))  { markError('f-city');  ok = false; }
+      if (!val('f-venue')) { markError('f-venue'); ok = false; }
+    }
+
+    if (!getActivePill('pills-format'))      { markPillError('pills-format');      ok = false; }
+    if (!getActivePill('pills-eligibility')) { markPillError('pills-eligibility'); ok = false; }
+    if (isOnline && !getActivePill('pills-platform')) { markPillError('pills-platform'); ok = false; }
+
+    if (!ok) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const btn = document.getElementById('t-submit-btn');
+    const isEdit = !!editingTournamentId;
+    btn.textContent = isEdit ? 'Saving...' : 'Submitting...';
+    btn.disabled = true;
+    document.getElementById('dup-box').style.display = 'none';
+    const backToForm = () => { btn.textContent = isEdit ? 'Save changes →' : 'Submit tournament →'; btn.disabled = false; };
+
+    // Poster fingerprints + duplicate check (new listings only)
+    const posterForHash = document.getElementById('f-poster').files[0];
+    let posterHash = null, posterPhash = null;
+    if (posterForHash) { posterHash = await fileSha256(posterForHash); posterPhash = await fileDHash(posterForHash); }
+    if (!isEdit) {
+      const dups = await findDuplicates({
+        p_name: val('f-name'), p_start: val('f-start-date'), p_city: isOnline ? 'Online' : val('f-city'),
+        p_venue: isOnline ? 'Online' : val('f-venue'), p_poster_hash: posterHash, p_phash: posterPhash, p_exclude: null });
+      const hard = dups.filter(d => d.level === 'block');
+      if (hard.length) { showDup(hard, true); backToForm(); return; }
+      if (dups.length && !window.__dupAcknowledged) {
+        showDup(dups, false);
+        window.__dupAcknowledged = true;
+        btn.textContent = 'Post anyway →'; btn.disabled = false;
+        return;
+      }
+    }
+
+    // Upload poster image if a new one was provided
+    let poster_url = undefined; // undefined = don't touch existing value on edit
+    const posterFile = document.getElementById('f-poster').files[0];
+    if (posterFile) {
+      const ext = posterFile.name.split('.').pop();
+      const fileName = 'poster_' + Date.now() + '.' + ext;
+      const { error: uploadError } = await sb.storage
+        .from('posters')
+        .upload(fileName, posterFile, { contentType: posterFile.type });
+      if (!uploadError) {
+        const { data: urlData } = sb.storage.from('posters').getPublicUrl(fileName);
+        poster_url = urlData.publicUrl;
+      }
+    } else if (!isEdit) {
+      poster_url = null;
+    }
+
+    const payload = {
+      name:          val('f-name'),
+      organizer:     val('f-organizer'),
+      description:   val('f-description'),
+      start_date:    val('f-start-date'),
+      end_date:      val('f-end-date') || null,
+      city:          isOnline ? 'Online' : val('f-city'),
+      venue:         isOnline ? 'Online' : val('f-venue'),
+      is_online:     isOnline,
+      platform:      isOnline ? getActivePill('pills-platform') : null,
+      arena_link:    isOnline ? val('f-arena-link') : null,
+      format:        getActivePill('pills-format'),
+      time_control:  val('f-time-control'),
+      eligibility:   getActivePill('pills-eligibility'),
+      fide_rated:    document.getElementById('toggle-fide').classList.contains('on'),
+      contact_name:  val('f-contact-name'),
+      contact_phone: val('f-contact-phone'),
+      contact_email: val('f-contact-email'),
+      entry_fee:     val('f-entry-fee'),
+      reg_link:      val('f-reg-link') || null,
+      reg_deadline:  val('f-reg-deadline') || null,
+      max_players:   val('f-max-players') ? parseInt(val('f-max-players')) : null,
+      reg_open:      document.getElementById('toggle-reg').classList.contains('on'),
+      approved:      true,
+      club_id:       selectedClubId || null,
+    };
+    if (poster_url !== undefined) payload.poster_url = poster_url;
+    if (posterFile) { payload.poster_hash = posterHash; payload.poster_phash = posterPhash; }
+    payload.lat = isOnline ? null : pinLat;
+    payload.lng = isOnline ? null : pinLng;
+
+    let error;
+    if (isEdit) {
+      ({ error } = await sb.from('tournaments').update(payload).eq('id', editingTournamentId));
+    } else {
+      payload.user_id = currentUser?.id || null;
+      ({ error } = await sb.from('tournaments').insert([payload]));
+    }
+
+    if (error) {
+      const m = /DUPLICATE_TOURNAMENT:([^:]+):(.*)/.exec(error.message || '');
+      if (m) { showDup([{ id: m[1], name: 'View the existing listing', reason: m[2] }], true); backToForm(); return; }
+      alert('Something went wrong: ' + error.message);
+      backToForm();
+      return;
+    }
+
+    window.__dupAcknowledged = false;
+    const wasEdit = isEdit;
+    editingTournamentId = null;
+    btn.disabled = false;
+    btn.textContent = 'Submit tournament →';
+    document.getElementById('t-editing-banner').style.display = 'none';
+    document.getElementById('t-cancel-btn').style.display = 'none';
+    resetTournamentForm();
+
+    document.getElementById('tournament-form').style.display = 'none';
+    document.getElementById('success-title').textContent = wasEdit ? 'Tournament updated!' : 'Tournament listed!';
+    document.getElementById('success-text').textContent = wasEdit
+      ? 'Your changes are now live on the homepage.'
+      : 'Players across Pakistan can now find it.';
+    document.getElementById('success-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ══════════════ SUBMIT: CLUB ══════════════ */
+  async function submitClubForm() {
+    let ok = true;
+
+    if (!val('c-name'))          { markError('c-name');          ok = false; }
+    if (!val('c-contact-name'))  { markError('c-contact-name');  ok = false; }
+    if (!val('c-contact-phone')) { markError('c-contact-phone'); ok = false; }
+
+    const hasAtLeastOneLink = val('c-instagram') || val('c-whatsapp') || val('c-chesscom');
+    if (!hasAtLeastOneLink) {
+      markError('c-instagram');
+      markError('c-whatsapp');
+      markError('c-chesscom');
+      ok = false;
+    }
+
+    if (!ok) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const btn = document.getElementById('c-submit-btn');
+    const isEdit = !!editingClubId;
+    btn.textContent = isEdit ? 'Saving...' : 'Submitting...';
+    btn.disabled = true;
+
+    let logo_url = undefined;
+    const logoFile = document.getElementById('c-logo').files[0];
+    if (logoFile) {
+      const ext = logoFile.name.split('.').pop();
+      const fileName = 'club_' + Date.now() + '.' + ext;
+      const { error: uploadError } = await sb.storage
+        .from('posters')
+        .upload(fileName, logoFile, { contentType: logoFile.type });
+      if (!uploadError) {
+        const { data: urlData } = sb.storage.from('posters').getPublicUrl(fileName);
+        logo_url = urlData.publicUrl;
+      }
+    } else if (!isEdit) {
+      logo_url = null;
+    }
+
+    const payload = {
+      name:           val('c-name'),
+      city:           val('c-city'),
+      description:    val('c-description'),
+      instagram_url:  val('c-instagram') || null,
+      whatsapp_link:  val('c-whatsapp') || null,
+      chess_com_club: val('c-chesscom') || null,
+      founders:       getFounders(),
+      contact_name:   val('c-contact-name'),
+      contact_phone:  val('c-contact-phone'),
+      approved:       true,
+    };
+    if (logo_url !== undefined) payload.logo_url = logo_url;
+
+    let error;
+    if (isEdit) {
+      ({ error } = await sb.from('clubs').update(payload).eq('id', editingClubId));
+    } else {
+      payload.user_id = currentUser?.id || null;
+      ({ error } = await sb.from('clubs').insert([payload]));
+    }
+
+    if (error) {
+      alert('Something went wrong: ' + error.message);
+      btn.textContent = isEdit ? 'Save changes →' : 'Submit club →';
+      btn.disabled = false;
+      return;
+    }
+
+    const wasEdit = isEdit;
+    editingClubId = null;
+    btn.disabled = false;
+    btn.textContent = 'Submit club →';
+    document.getElementById('c-editing-banner').style.display = 'none';
+    document.getElementById('c-cancel-btn').style.display = 'none';
+    resetClubForm();
+
+    document.getElementById('club-form').style.display = 'none';
+    document.getElementById('success-title').textContent = wasEdit ? 'Club updated!' : 'Club featured!';
+    document.getElementById('success-text').textContent = wasEdit
+      ? 'Your changes are now live on the homepage.'
+      : 'Your club now shows up on the homepage for players to find.';
+    document.getElementById('success-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ══════════════ MY LISTINGS ══════════════ */
+
+  function formatShortDate(d) {
+    if (!d) return '';
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-PK', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  async function loadMyListings() {
+    const list = document.getElementById('mine-list');
+    list.innerHTML = '<p class="listings-empty">Loading your listings...</p>';
+
+    if (!currentUser) {
+      list.innerHTML = '<p class="listings-empty">Sign in to see your listings.</p>';
+      return;
+    }
+
+    const [{ data: tournaments, error: tError }, { data: clubs, error: cError }] = await Promise.all([
+      sb.from('tournaments').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }),
+      sb.from('clubs').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false })
+    ]);
+
+    if (tError && cError) {
+      list.innerHTML = '<p class="listings-empty">Could not load your listings. Please try again later.</p>';
+      return;
+    }
+
+    const items = [
+      ...(tournaments || []).map(t => ({ type: 'tournament', data: t })),
+      ...(clubs || []).map(c => ({ type: 'club', data: c }))
+    ];
+
+    if (items.length === 0) {
+      list.innerHTML = '<p class="listings-empty">You haven\u2019t posted anything yet. Use the tabs above to post a tournament or feature your club.</p>';
+      return;
+    }
+
+    list.innerHTML = items.map(item => {
+      if (item.type === 'tournament') {
+        const t = item.data;
+        const meta = `${formatShortDate(t.start_date)} · ${t.is_online ? 'Online' : (t.city || '—')}`;
+        return `
+          <div class="listing-card">
+            <div class="listing-info">
+              <div class="listing-title"><span class="listing-type-badge listing-type-tournament">Tournament</span>${t.name}</div>
+              <div class="listing-meta">${meta}</div>
+            </div>
+            <div class="listing-actions">
+              <button class="edit-btn" onclick="editTournament('${t.id}')">Edit</button>
+              <button class="delete-btn" onclick="deleteTournament('${t.id}')">Delete</button>
+            </div>
+          </div>`;
+      } else {
+        const c = item.data;
+        const meta = c.city ? c.city : 'No city set';
+        return `
+          <div class="listing-card">
+            <div class="listing-info">
+              <div class="listing-title"><span class="listing-type-badge listing-type-club">Club</span>${c.name}</div>
+              <div class="listing-meta">${meta}</div>
+            </div>
+            <div class="listing-actions">
+              <button class="edit-btn" onclick="editClub('${c.id}')">Edit</button>
+              <button class="delete-btn" onclick="deleteClub('${c.id}')">Delete</button>
+            </div>
+          </div>`;
+      }
+    }).join('');
+  }
+
+  async function editTournament(id) {
+    const { data: t, error } = await sb.from('tournaments').select('*').eq('id', id).single();
+    if (error || !t) { alert('Could not load this tournament.'); return; }
+
+    editingTournamentId = id;
+    resetTournamentForm();
+
+    document.getElementById('f-name').value = t.name || '';
+    document.getElementById('f-organizer').value = t.organizer || '';
+    document.getElementById('f-description').value = t.description || '';
+    document.getElementById('f-start-date').value = t.start_date || '';
+    document.getElementById('f-end-date').value = t.end_date || '';
+
+    selectedClubId = t.club_id || null;
+    syncClubPillSelection();
+
+    setActivePill('pills-type', t.is_online ? 'Online' : 'In-person');
+    document.getElementById('inperson-fields').style.display = t.is_online ? 'none' : 'block';
+    document.getElementById('online-fields').style.display   = t.is_online ? 'block' : 'none';
+    document.getElementById('sec-location-title').textContent = t.is_online ? 'Date & platform' : 'Date & location';
+
+    if (t.is_online) {
+      setActivePill('pills-platform', t.platform || null);
+      document.getElementById('f-arena-link').value = t.arena_link || '';
+    } else {
+      document.getElementById('f-city').value = t.city || '';
+      document.getElementById('f-venue').value = t.venue || '';
+      if (t.lat != null && t.lng != null) setPin(Number(t.lat), Number(t.lng));
+    }
+
+    setActivePill('pills-format', t.format || null);
+    document.getElementById('f-time-control').value = t.time_control || '';
+    setActivePill('pills-eligibility', t.eligibility || null);
+    setToggle('toggle-fide', t.fide_rated);
+
+    document.getElementById('f-contact-name').value = t.contact_name || '';
+    document.getElementById('f-contact-phone').value = t.contact_phone || '';
+    document.getElementById('f-contact-email').value = t.contact_email || '';
+    document.getElementById('f-entry-fee').value = t.entry_fee || '';
+
+    document.getElementById('f-reg-link').value = t.reg_link || '';
+    document.getElementById('f-reg-deadline').value = t.reg_deadline || '';
+    document.getElementById('f-max-players').value = t.max_players || '';
+    setToggle('toggle-reg', t.reg_open);
+
+    if (t.poster_url) {
+      document.getElementById('upload-box').classList.add('uploaded');
+      document.getElementById('upload-icon').innerHTML = CHECK_SVG;
+      document.getElementById('upload-text').textContent = 'Current poster on file';
+      document.getElementById('upload-success').style.display = 'block';
+      document.getElementById('upload-success').textContent = 'Upload a new file to replace it, or leave as-is.';
+    }
+
+    document.getElementById('t-editing-banner').style.display = 'block';
+    document.getElementById('t-submit-btn').textContent = 'Save changes →';
+    document.getElementById('t-cancel-btn').style.display = 'block';
+
+    setMode('tournament');
+  }
+
+  async function deleteTournament(id) {
+    if (!confirm('Delete this tournament? This cannot be undone.')) return;
+    const { error } = await sb.from('tournaments').delete().eq('id', id);
+    if (error) { alert('Could not delete: ' + error.message); return; }
+    loadMyListings();
+  }
+
+  async function editClub(id) {
+    const { data: c, error } = await sb.from('clubs').select('*').eq('id', id).single();
+    if (error || !c) { alert('Could not load this club.'); return; }
+
+    editingClubId = id;
+    resetClubForm();
+
+    document.getElementById('c-name').value = c.name || '';
+    document.getElementById('c-city').value = c.city || '';
+    document.getElementById('c-description').value = c.description || '';
+    document.getElementById('c-instagram').value = c.instagram_url || '';
+    document.getElementById('c-whatsapp').value = c.whatsapp_link || '';
+    document.getElementById('c-chesscom').value = c.chess_com_club || '';
+    document.getElementById('c-contact-name').value = c.contact_name || '';
+    document.getElementById('c-contact-phone').value = c.contact_phone || '';
+    setFounders(c.founders);
+
+    if (c.logo_url) {
+      document.getElementById('c-upload-box').classList.add('uploaded');
+      document.getElementById('c-upload-icon').innerHTML = CHECK_SVG;
+      document.getElementById('c-upload-text').textContent = 'Current logo on file';
+      document.getElementById('c-upload-success').style.display = 'block';
+      document.getElementById('c-upload-success').textContent = 'Upload a new file to replace it, or leave as-is.';
+    }
+
+    document.getElementById('c-editing-banner').style.display = 'block';
+    document.getElementById('c-submit-btn').textContent = 'Save changes →';
+    document.getElementById('c-cancel-btn').style.display = 'block';
+
+    setMode('club');
+  }
+
+  async function deleteClub(id) {
+    if (!confirm('Delete this club? This cannot be undone.')) return;
+    const { error } = await sb.from('clubs').delete().eq('id', id);
+    if (error) { alert('Could not delete: ' + error.message); return; }
+    loadMyListings();
+  }
+
+  /* ══════════════ ADMIN: FEATURE TOURNAMENTS ══════════════ */
+
+  function renderAdminItem(t) {
+    const meta = `${formatShortDate(t.start_date)} · ${t.is_online ? 'Online' : (t.city || '—')} · by ${t.organizer}`;
+    const actionBtn = t.featured
+      ? `<button class="delete-btn" onclick="unfeatureTournament('${t.id}')">Unfeature</button>`
+      : `<button class="edit-btn" onclick="featureTournament('${t.id}')">Feature ★</button>`;
+    return `
+      <div class="listing-card">
+        <div class="listing-info">
+          <div class="listing-title">${t.featured ? '⭐ ' : ''}${t.name}</div>
+          <div class="listing-meta">${meta}</div>
+        </div>
+        <div class="listing-actions">${actionBtn}</div>
+      </div>`;
+  }
+
+  async function loadAdminList() {
+    const list = document.getElementById('admin-list');
+    list.innerHTML = '<p class="listings-empty">Loading tournaments...</p>';
+
+    const { data, error } = await sb
+      .from('tournaments')
+      .select('*')
+      .eq('approved', true)
+      .order('start_date', { ascending: false });
+
+    if (error) {
+      list.innerHTML = '<p class="listings-empty">Could not load tournaments. Please try again later.</p>';
+      return;
+    }
+    if (!data || data.length === 0) {
+      list.innerHTML = '<p class="listings-empty">No tournaments yet.</p>';
+      return;
+    }
+
+    list.innerHTML = data.map(renderAdminItem).join('');
+  }
+
+  async function featureTournament(id) {
+    await sb.from('tournaments').update({ featured: false }).neq('id', id);
+    const { error } = await sb.from('tournaments').update({ featured: true }).eq('id', id);
+    if (error) { alert('Could not feature this tournament: ' + error.message); return; }
+    loadAdminList();
+  }
+
+  async function unfeatureTournament(id) {
+    const { error } = await sb.from('tournaments').update({ featured: false }).eq('id', id);
+    if (error) { alert('Could not unfeature this tournament: ' + error.message); return; }
+    loadAdminList();
+  }
+</script>
+
+
+
+</body>
+</html>

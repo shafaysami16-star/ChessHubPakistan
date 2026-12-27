@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>About — ChessHub Pakistan</title>
+  <meta name="description" content="ChessHub Pakistan is a free, community-built hub for chess tournaments, clubs and FIDE rankings across Pakistan." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif; color: #1a1a1a; font-size: 16px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    .page-hero { padding-bottom: 56px; }
+    .about { max-width: 820px; margin: -22px auto 0; position: relative; z-index: 2; }
+    .panel { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 30px 32px; }
+    .panel + .panel { margin-top: 18px; }
+    .panel h2 { font-size: 19px; font-weight: 600; margin-bottom: 8px; color: #14201c; }
+    .panel p { color: #3d4a45; font-size: 15px; max-width: 68ch; }
+    .panel p + p { margin-top: 10px; }
+    .ways { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+    @media (max-width: 560px) { .ways { grid-template-columns: 1fr; } }
+    .way { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; transition: border-color .15s, background .15s; }
+    .way:hover { border-color: var(--green); background: #f6fbf8; }
+    .way strong { display: block; font-size: 14.5px; color: var(--green-text); margin-bottom: 2px; }
+    .way span { font-size: 13px; color: var(--muted); }
+    .cta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--green-light); box-shadow: none; border: 1px solid #a8e3cd; }
+    @media (max-width: 600px) { .panel { padding: 22px 20px; } .about { margin-top: -18px; } }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="about">
+  <script src="assets/site.js"></script>
+
+  <section class="page-hero">
+    <p class="eyebrow">About ChessHub Pakistan</p>
+    <h1>Chess in Pakistan, <em>in one place</em></h1>
+    <p class="lead">A free, community-built hub for tournaments, clubs and rankings.</p>
+  </section>
+
+  <main class="shell">
+    <div class="about">
+      <section class="panel">
+        <h2>Why it exists</h2>
+        <p>Chess events in Pakistan are announced in many different places, so players often find out about a tournament too late, or not at all. ChessHub Pakistan puts them together so any player, parent or club can see what is happening, in any city.</p>
+      </section>
+
+      <section class="panel">
+        <h2>What you can do here</h2>
+        <div class="ways">
+          <a class="way" href="index.html"><strong>Find tournaments</strong><span>Browse upcoming events by city, format and level.</span></a>
+          <a class="way" href="previous.html"><strong>Browse the archive</strong><span>See past tournaments and who organized them.</span></a>
+          <a class="way" href="clubs.html"><strong>Discover clubs</strong><span>Find a club near you and follow its news.</span></a>
+          <a class="way" href="ranking.html"><strong>Follow the rankings</strong><span>FIDE standard, rapid and blitz ratings of Pakistani players.</span></a>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Where the information comes from</h2>
+        <p>Tournaments and clubs are posted by their organizers, who sign in so listings stay accountable. Player rankings come from the official FIDE rating list for Pakistan and are refreshed every month.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Who is behind it</h2>
+        <p>ChessHub Pakistan was started by Shafay Sami, a student and chess player in Islamabad, with a simple goal: connect every chess club and player in the country. <a href="founder.html" style="color:var(--green);font-weight:600">Read the founder's story →</a> or <a href="network.html" style="color:var(--green);font-weight:600">see the club network →</a></p>
+      </section>
+
+      <section class="panel cta">
+        <div>
+          <h2>Organizing a tournament or running a club?</h2>
+          <p>Post it here and reach players across the country, free of charge.</p>
+        </div>
+        <a class="btn-green" href="submit.html">Post a tournament</a>
+      </section>
+    </div>
+  </main>
+
+  <div id="sh-footer-slot"></div>
+</body>
+</html>

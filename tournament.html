@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournament — ChessHub Pakistan</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+      background: #f7f7f5;
+      color: #1a1a1a;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    :root {
+      --green:       #1D9E75;
+      --green-dark:  #0F6E56;
+      --green-light: #E1F5EE;
+      --green-text:  #085041;
+      --border:      rgba(0,0,0,0.10);
+      --surface:     #ffffff;
+      --bg:          #f7f7f5;
+      --muted:       #666;
+      --radius-sm:   8px;
+      --radius-md:   12px;
+      --radius-lg:   16px;
+    }
+
+    .site-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      text-decoration: none;
+      color: #1a1a1a;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+    }
+
+    .back-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #1a1a1a;
+      text-decoration: none;
+    }
+
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom, 0px));
+      z-index: 200;
+    }
+
+    .bottom-nav .bn-inner { display: flex; justify-content: space-around; }
+
+    .bottom-nav a {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: #999;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .bottom-nav a .bn-icon { font-size: 18px; }
+    .bottom-nav a.active { color: var(--green); }
+
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+
+    /* Hero banner */
+    .hero-banner {
+      height: 180px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      margin-bottom: 28px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .btn-share {
+      flex: 1;
+      min-width: 160px;
+      padding: 14px 20px;
+      background: var(--surface);
+      color: var(--green-text);
+      border: 1px solid var(--green);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+
+    .btn-share:hover { background: var(--green-light); }
+
+    /* Badges row */
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .badge-fide    { background: #E1F5EE; color: #085041; }
+    .badge-rapid   { background: #FAEEDA; color: #633806; }
+    .badge-blitz   { background: #FBEAF0; color: #72243E; }
+    .badge-open    { background: #E6F1FB; color: #0C447C; }
+    .badge-online  { background: #EEEDFE; color: #3C3489; }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+
+    .organizer {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    /* Info grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 520px) { .info-grid { grid-template-columns: 1fr; } }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    /* Venue map */
+    .venue-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 28px; }
+    .venue-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .venue-head h3 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 2px; }
+    .venue-head p { font-size: 14.5px; font-weight: 500; }
+    .venue-link { font-size: 13px; font-weight: 600; color: var(--green-text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; white-space: nowrap; }
+    .venue-link:hover { border-color: var(--green); }
+    .venue-map-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    #venue-map { height: 280px; cursor: pointer; }
+    .venue-cta { position: absolute; right: 12px; bottom: 26px; z-index: 500; background: var(--green); color: #fff; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.25); pointer-events: none; }
+    .venue-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* Description */
+    .description-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .description-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .description-card p {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    /* Contact card */
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 28px;
+    }
+
+    .contact-card h3 {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .contact-row:last-child { margin-bottom: 0; }
+    .contact-icon { font-size: 18px; width: 24px; text-align: center; }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 160px;
+      padding: 14px 20px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--green-dark); }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 160px;
+      padding: 14px 20px;
+      background: var(--surface);
+      color: #1a1a1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover { background: #f0f0ee; }
+
+    /* Loading / error */
+    .state-msg {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    @media (max-width: 600px) {
+      .site-nav { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+      .bottom-nav { display: block; }
+      .page { padding: 24px 16px 48px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="assets/venue-map.css" />
+</head>
+<body>
+  <script src="assets/site.js"></script>
+
+
+<div class="page" id="page-content">
+  <div class="state-msg">Loading tournament...</div>
+</div>
+
+<div id="sh-footer-slot"></div>
+
+<script src="assets/leaflet/leaflet.js"></script>
+<script src="assets/venue-map.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = 'https://nflnwkmypkkwoegesxvi.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const PIECES = ['♟','♛','♜','♞','♝','♚'];
+  const COLORS = ['#E1F5EE','#E6F1FB','#FAEEDA','#FBEAF0','#EAF3DE','#EEEDFE'];
+
+  function formatDate(start, end) {
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const s = new Date(start + 'T00:00:00');
+    if (!end || end === start) return s.toLocaleDateString('en-PK', opts);
+    const e = new Date(end + 'T00:00:00');
+    const shortOpts = { month: 'long', day: 'numeric' };
+    return s.toLocaleDateString('en-PK', shortOpts) + ' – ' + e.toLocaleDateString('en-PK', opts);
+  }
+
+  function badgeClass(format) {
+    if (!format) return 'badge-open';
+    const f = format.toLowerCase();
+    if (f.includes('rapid'))    return 'badge-rapid';
+    if (f.includes('blitz'))    return 'badge-blitz';
+    if (f.includes('classical'))return 'badge-open';
+    return 'badge-open';
+  }
+
+  function randomIndex(id) {
+    let hash = 0;
+    for (let i = 0; i < id.length; i++) hash = id.charCodeAt(i) + ((hash << 5) - hash);
+    return Math.abs(hash) % PIECES.length;
+  }
+
+  async function load() {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+
+    if (!id) {
+      document.getElementById('page-content').innerHTML =
+        '<div class="state-msg">No tournament specified. <a href="index.html">Go back</a></div>';
+      return;
+    }
+
+    const { data, error } = await sb.from('tournaments').select('*').eq('id', id).single();
+
+    if (error || !data) {
+      document.getElementById('page-content').innerHTML =
+        '<div class="state-msg">Tournament not found. <a href="index.html">Go back</a></div>';
+      return;
+    }
+
+    // Everything below goes into innerHTML, so escape the organiser's text once here.
+    const raw = data;
+    const t = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === 'string'
+      ? v.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : v]));
+    const idx = randomIndex(t.id);
+    const piece = PIECES[idx];
+    const color = COLORS[idx];
+
+    document.title = raw.name + ' — ChessHub Pakistan';
+
+    window.__currentTournament = t;
+
+    const heroHTML = t.poster_url
+      ? `<img src="${t.poster_url}" alt="${t.name} poster" />`
+      : piece;
+
+    let organizerHTML = t.organizer;
+    if (t.club_id) {
+      const { data: club } = await sb.from('clubs').select('id,name').eq('id', t.club_id).single();
+      if (club) {
+        organizerHTML = `<a href="club.html?id=${club.id}" style="color:var(--green);font-weight:600;">${String(club.name).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}</a>`;
+      }
+    }
+
+    const onlineBadge = t.is_online
+      ? `<span class="badge badge-online">Online · ${t.platform || ''}</span>` : '';
+    const fideBadge = t.fide_rated
+      ? `<span class="badge badge-fide">FIDE rated</span>` : '';
+    const formatBadge = t.format
+      ? `<span class="badge ${badgeClass(t.format)}">${t.format}</span>` : '';
+    const eligBadge = t.eligibility
+      ? `<span class="badge badge-open">${t.eligibility}</span>` : '';
+
+    const locationRow = t.is_online
+      ? `<div class="info-card"><div class="info-label">Platform</div><div class="info-value">${t.platform || 'Online'}</div></div>`
+      : `<div class="info-card"><div class="info-label">City</div><div class="info-value">${t.city || '—'}</div></div>
+         <div class="info-card"><div class="info-label">Venue</div><div class="info-value">${t.venue || '—'}</div></div>`;
+
+    const entryRow = t.entry_fee
+      ? `<div class="info-card"><div class="info-label">Entry fee</div><div class="info-value">${t.entry_fee}</div></div>` : '';
+
+    const maxRow = t.max_players
+      ? `<div class="info-card"><div class="info-label">Max players</div><div class="info-value">${t.max_players}</div></div>` : '';
+
+    const regDeadlineRow = t.reg_deadline
+      ? `<div class="info-card"><div class="info-label">Registration deadline</div><div class="info-value">${formatDate(t.reg_deadline, null)}</div></div>` : '';
+
+    const tcRow = t.time_control
+      ? `<div class="info-card"><div class="info-label">Time control</div><div class="info-value">${t.time_control}</div></div>` : '';
+
+    // Venue map: a themed map when the organiser pinned the venue, otherwise a plain Google Maps link
+    const hasPin = !t.is_online && window.ChessMap && ChessMap.valid(t.lat, t.lng);
+    const venueText = [raw.venue, raw.city].filter(Boolean).join(', ');
+    const escV = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let venueBlock = '';
+    if (hasPin) {
+      const dir = ChessMap.directionsUrl(t.lat, t.lng);
+      venueBlock = `<div class="venue-card">
+        <div class="venue-head"><div><h3>Find your way</h3><p>${escV(venueText)}</p></div>
+          <a class="venue-link" href="${dir}" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div>
+        <div class="venue-map-wrap"><div id="venue-map" role="link" tabindex="0" aria-label="Open the venue in Google Maps"></div><span class="venue-cta">Open in Google Maps ↗</span></div>
+        <div class="venue-note">Tap the map to open directions in Google Maps.</div></div>`;
+    } else if (!t.is_online && raw.venue) {
+      venueBlock = `<div class="venue-card"><div class="venue-head"><div><h3>Find your way</h3><p>${escV(venueText)}</p></div>
+        <a class="venue-link" href="${ChessMap ? ChessMap.searchUrl(venueText) : '#'}" target="_blank" rel="noopener noreferrer">Open in Google Maps ↗</a></div></div>`;
+    }
+
+    const descBlock = t.description
+      ? `<div class="description-card"><h3>About this tournament</h3><p>${t.description}</p></div>` : '';
+
+    const contactEmail = t.contact_email
+      ? `<div class="contact-row"><span class="contact-icon">✉️</span>${t.contact_email}</div>` : '';
+
+    const regStatus = t.reg_open
+      ? '<span style="color:var(--green);font-weight:500;">● Registration open</span>'
+      : '<span style="color:#aaa;font-weight:500;">● Registration closed</span>';
+
+    // Action buttons
+    let actionBtns = '';
+    if (t.is_online && t.arena_link) {
+      actionBtns += `<a href="${t.arena_link}" target="_blank" class="btn-primary">Join arena →</a>`;
+    }
+    if (t.reg_link && /^https?:\/\//i.test(t.reg_link.trim()) && t.reg_open !== false) {
+      actionBtns += `<a href="${t.reg_link.trim()}" target="_blank" rel="noopener noreferrer" class="btn-primary">Register now →</a>`;
+    }
+    if (!actionBtns && t.contact_phone) {
+      actionBtns = `<a href="https://wa.me/${t.contact_phone.replace(/[^0-9]/g,'')}" target="_blank" class="btn-primary">Contact organizer on WhatsApp →</a>`;
+    }
+
+    document.getElementById('page-content').innerHTML = `
+      <div class="hero-banner" style="background:${color}">${heroHTML}</div>
+
+      <div class="badges">
+        ${onlineBadge}${fideBadge}${formatBadge}${eligBadge}
+      </div>
+
+      <h1>${t.name}</h1>
+      <div class="organizer">Organized by ${organizerHTML} &nbsp;·&nbsp; ${regStatus}</div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-label">Date</div>
+          <div class="info-value">${formatDate(t.start_date, t.end_date)}</div>
+        </div>
+        ${locationRow}
+        ${tcRow}
+        ${entryRow}
+        ${maxRow}
+        ${regDeadlineRow}
+      </div>
+
+      ${venueBlock}
+
+      ${descBlock}
+
+      <div class="contact-card">
+        <h3>Contact</h3>
+        <div class="contact-row"><span class="contact-icon">👤</span>${t.contact_name}</div>
+        <div class="contact-row"><span class="contact-icon">📱</span>${t.contact_phone}</div>
+        ${contactEmail}
+      </div>
+
+      <div class="actions">
+        ${actionBtns}
+        <button class="btn-share" onclick="shareTournament()">↗ Share</button>
+        <a href="index.html" class="btn-secondary">← All tournaments</a>
+      </div>
+    `;
+
+    if (hasPin) {
+      const vm = ChessMap.create(document.getElementById('venue-map'), { lat: t.lat, lng: t.lng, zoom: 15, interactive: false });
+      const go = () => window.open(ChessMap.directionsUrl(t.lat, t.lng), '_blank', 'noopener');
+      document.getElementById('venue-map').addEventListener('click', go);
+      document.getElementById('venue-map').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    }
+  }
+
+  async function shareTournament() {
+    const t = window.__currentTournament;
+    if (!t) return;
+
+    const shareUrl = window.location.href;
+    const shareData = {
+      title: raw.name + ' — ChessHub Pakistan',
+      text: `${raw.name} · ${formatDate(t.start_date, t.end_date)}`,
+      url: shareUrl,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        // User cancelled the share sheet — nothing to do.
+      }
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      alert('Link copied! Paste it anywhere to share this tournament.');
+    } catch {
+      prompt('Copy this link to share:', shareUrl);
+    }
+  }
+
+  load();
+</script>
+
+
+
+</body>
+</html>

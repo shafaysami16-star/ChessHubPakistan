@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Swiss Pairing Manager — ChessHub Pakistan</title>
+  <meta name="description" content="Free Swiss pairing tool for clubs, schools and universities. Create a tournament, pair rounds, enter results and share a live link." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins','Segoe UI',system-ui,sans-serif; color: #1a1a1a; font-size: 15px; line-height: 1.6; }
+    a { color: inherit; text-decoration: none; }
+    main.shell { margin-top: -52px; position: relative; padding-bottom: 56px; }
+    .card { background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 24px; margin-bottom: 20px; }
+    .card h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: var(--green-text); }
+    input, textarea { font: inherit; font-size: 14px; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; }
+    input:focus, textarea:focus { outline: 2px solid var(--green); border-color: var(--green); }
+    .g3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+    .prow { display: grid; grid-template-columns: 26px 2fr 1.4fr 1fr 34px; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .prow .n { color: var(--muted); font-size: 13px; text-align: right; }
+    .x { border: 0; background: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+    .x:hover { color: #c0392b; }
+    .sw-btn { font: inherit; font-weight: 600; font-size: 14px; border: 0; cursor: pointer; background: var(--green); color: #fff; padding: 10px 20px; border-radius: var(--radius-sm); }
+    .sw-btn:hover { background: var(--green-dark); }
+    .sw-btn.alt { background: #fff; color: var(--green-text); border: 1px solid var(--green); }
+    .sw-btn.alt:hover { background: var(--green-light); }
+    .sw-btn.danger { background: #fff; color: #b03a2e; border: 1px solid #e3b5ae; }
+    .sw-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .msg { padding: 10px 14px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 14px; background: #fdecea; color: #8a2b20; }
+    .msg.ok { background: var(--green-light); color: var(--green-text); }
+    details summary { cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--green); margin: 6px 0 10px; }
+    .share { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 13px; }
+    .share input { background: var(--bg); font-size: 13px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs button { font: inherit; font-size: 13.5px; font-weight: 500; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+    .tabs button.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .wrapx { overflow-x: auto; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .tbl th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 8px 10px; border-bottom: 2px solid var(--green-light); white-space: nowrap; }
+    .tbl td { padding: 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .tbl td.c, .tbl th.c { text-align: center; }
+    .tbl .club { display: block; font-size: 12px; color: var(--muted); }
+    .tbl tr.top td { background: #f6fbf9; }
+    .pts { font-weight: 700; color: var(--green-text); }
+    .res { display: inline-flex; gap: 4px; }
+    .res button { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+    .res button.on { background: var(--green); border-color: var(--green); color: #fff; }
+    .sq { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid #888; margin-right: 6px; vertical-align: -1px; }
+    .sq.w { background: #fff; } .sq.b { background: #222; }
+    .badge { display: inline-block; background: var(--green-light); color: var(--green-text); font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+    .note { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+    .org { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .opt { font: inherit; text-align: left; background: #fff; border: 2px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+    .opt span { font-size: 12.5px; color: var(--muted); }
+    .opt.on { border-color: var(--green); background: var(--green-light); }
+    .chk { display: flex; gap: 8px; align-items: center; margin-top: 14px; font-size: 13.5px; font-weight: 500; color: #333; }
+    .chk input { width: auto; }
+    a.tl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 4px; border-bottom: 1px solid var(--border); }
+    a.tl:hover { background: #f6fbf9; }
+    .tl-r { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge.club { background: var(--green); color: #fff; }
+    .badge.ind { background: #eef0f4; color: #3a4252; }
+    #printDoc { display: none; }
+    @media (max-width: 700px) {
+      .org { grid-template-columns: 1fr; } .g3 { grid-template-columns: 1fr; } .share { grid-template-columns: 1fr; }
+      .prow { grid-template-columns: 22px 1.6fr 1fr .8fr 28px; gap: 5px; } .card { padding: 18px 14px; }
+    }
+    @media print {
+      body { background: #fff; font-size: 12px; }
+      .sh-header, .sh-footer, .page-hero, main.shell { display: none !important; }
+      #printDoc { display: block; padding: 8px; }
+      #printDoc h1 { font-size: 22px; } #printDoc h2 { font-size: 15px; margin: 18px 0 6px; }
+      #printDoc table { width: 100%; border-collapse: collapse; font-size: 12px; break-inside: avoid; }
+      #printDoc th, #printDoc td { border: 1px solid #999; padding: 4px 7px; text-align: left; }
+      #printDoc th { background: #e3f5ee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      #printDoc .foot { margin-top: 14px; font-size: 10.5px; color: #555; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/site.css" />
+  <link rel="stylesheet" href="assets/dark.css" />
+</head>
+<body data-nav="swiss">
+  <script src="assets/site.js"></script>
+
+  <section class="page-hero">
+    <p class="eyebrow" id="hEye">Free tool for clubs, schools &amp; universities</p>
+    <h1 id="hTitle">Swiss <em>Pairing</em> Manager</h1>
+    <p class="lead" id="hLead">Create a Swiss tournament, pair every round, enter results and share a live link with your players.</p>
+  </section>
+
+  <main class="shell"><div id="app"></div></main>
+  <div id="printDoc"></div>
+
+  <div id="sh-footer-slot"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  /*LOGIC-START*/
+  const RES = { '1-0': [1, 0], 'd': [.5, .5], '0-1': [0, 1] };
+  function calc(T) {
+    const S = {};
+    T.players.forEach((p, i) => S[p.id] = { id: p.id, seed: i, pts: 0, opps: [], w: 0, wins: 0, rating: p.rating || 0 });
+    T.rds.forEach(rd => {
+      rd.pairs.forEach(m => {
+        const a = S[m.w], b = S[m.b]; a.w++; a.opps.push(m.b); b.opps.push(m.w);
+        if (m.res) { const [x, y] = RES[m.res]; a.pts += x; b.pts += y; if (x === 1) a.wins++; if (y === 1) b.wins++; }
+      });
+      if (rd.bye) { S[rd.bye].pts += 1; S[rd.bye].wins++; }
+    });
+    for (const s of Object.values(S)) {
+      const o = s.opps.map(id => S[id].pts).sort((x, y) => x - y);
+      s.bu = o.reduce((x, y) => x + y, 0);
+      s.cut1 = o.length > 1 ? s.bu - o[0] : 0;           // Buchholz Cut-1: drop the lowest opponent
+    }
+    return S;
+  }
+  function standings(T) {
+    return Object.values(calc(T)).sort((a, b) => b.pts - a.pts || b.cut1 - a.cut1 || b.bu - a.bu || b.wins - a.wins || b.rating - a.rating || a.seed - b.seed);
+  }
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function nextRound(T) {
+    const S = calc(T), r = T.rds.length, played = new Set();
+    T.rds.forEach(rd => rd.pairs.forEach(m => { played.add(m.w + '|' + m.b); played.add(m.b + '|' + m.w); }));
+    let list;
+    if (r === 0) {
+      const rated = T.players.every(p => p.rating > 0);               // all rated → by rating, else random
+      list = rated ? T.players.slice().sort((a, b) => b.rating - a.rating).map(p => p.id) : shuffle(T.players.map(p => p.id));
+    } else list = Object.values(S).sort((a, b) => b.pts - a.pts || b.rating - a.rating || a.seed - b.seed).map(s => s.id);
+    const had = new Set(T.rds.map(d => d.bye).filter(Boolean)), rev = list.slice().reverse();
+    const fresh = list.length % 2 ? rev.filter(i => !had.has(i)) : [null];       // never give a 2nd bye if avoidable
+    const every = list.length % 2 ? fresh.concat(rev.filter(i => had.has(i))) : [null];
+    let guard = 0;
+    function solve(arr, allow) {
+      if (!arr.length) return [];
+      if (++guard > 60000) return null;
+      const a = arr[0], rest = arr.slice(1);
+      const g = rest.filter(id => S[id].pts === S[a].pts).length, m = Math.max(0, Math.ceil((g + 1) / 2) - 1);
+      const order = [];
+      for (let i = m; i < g; i++) order.push(i);
+      for (let i = Math.min(m, g) - 1; i >= 0; i--) order.push(i);
+      for (let i = g; i < rest.length; i++) order.push(i);
+      for (const i of order) {
+        const b = rest[i];
+        if (!allow && played.has(a + '|' + b)) continue;
+        const sub = solve(rest.filter((_, j) => j !== i), allow);
+        if (sub) return [[a, b], ...sub];
+      }
+      return null;
+    }
+    for (const [allow, byes] of [[false, fresh], [true, fresh], [false, every], [true, every]]) for (const bye of byes) {
+      const arr = list.filter(id => id !== bye); let pr;
+      if (r === 0) {
+        const rated = T.players.every(p => p.rating > 0), h = arr.length / 2;
+        pr = arr.map((id, i) => rated ? (i < h ? [id, arr[i + h]] : null) : (i % 2 === 0 ? [id, arr[i + 1]] : null)).filter(Boolean);
+      } else { guard = 0; pr = solve(arr, allow); }
+      if (!pr) continue;
+      return {
+        bye, pairs: pr.map(([a, b]) => {
+          let w = a, k = b; const wa = S[a].w, wb = S[b].w;
+          if (wb < wa || (wa === wb && r % 2 === 1)) { w = b; k = a; }
+          return { w, b: k, res: null };
+        })
+      };
+    }
+    return null;
+  }
+  /*LOGIC-END*/
+
+  /* ───────── App ───────── */
+  const sb = window.supabase.createClient('https://nflnwkmypkkwoegesxvi.supabase.co', 'sb_publishable_nPepck2hHM2DQN4Fun7KvA_Mq5fLUNq');
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const q = new URLSearchParams(location.search), ID = q.get('t');
+  let KEY = q.get('k') || null, T = null, META = {}, saveT = null, status = '', error = '';
+  let user = null, myClubs = [], orgType = 'individual', orgClub = null, filt = 'all', LIST = [];
+  const EDIT = () => !!KEY;
+  const P = () => Object.fromEntries(T.players.map(p => [p.id, p]));
+  const fmtDate = d => { try { return new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d || ''; } };
+  const fmt = n => n % 1 ? (n === .5 ? '½' : Math.floor(n) + '½') : String(n);
+  const pubLink = () => location.origin + location.pathname + '?t=' + ID;
+  const view = () => (location.hash || '#standings').slice(1);
+  function hero(eye, title, lead) { $('#hEye').textContent = eye; $('#hTitle').innerHTML = title; $('#hLead').textContent = lead; }
+
+  /* ── Auth + helpers ── */
+  const who = () => user ? ((user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || (user.email || '').split('@')[0]) : '';
+  const signIn = () => sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+  async function loadClubs() { if (!user) { myClubs = []; return; } const { data } = await sb.from('clubs').select('id,name').eq('user_id', user.id); myClubs = data || []; }
+  const stat = e => e.done ? '<span class="badge">Finished</span>' : e.played ? `<span class="badge">Round ${e.played} of ${e.rounds}</span>` : '<span class="badge" style="background:#f1f1f1;color:#555">Not started</span>';
+  const orgBadge = e => e.club_id ? `<span class="badge club">♞ ${esc(e.club_name)}</span>` : `<span class="badge ind">Individual${e.organizer ? ' · ' + esc(e.organizer) : ''}</span>`;
+  const tcard = e => `<a class="tl" href="swiss.html?t=${esc(e.id)}"><div><b>${esc(e.title)}</b><div class="sub" style="margin:2px 0 0">${fmtDate(e.event_date)} · ${e.players} players · ${e.rounds} rounds</div></div><div class="tl-r">${orgBadge(e)}${stat(e)}</div></a>`;
+
+  /* ── Landing: create (login required) + public list ── */
+  let rows = [];
+  function setup() {
+    hero('Free tool for clubs, schools & universities', 'Swiss <em>Pairing</em> Manager', 'Create a Swiss tournament, pair every round, enter results and share a live link with your players.');
+    $('#app').innerHTML = `<div id="mine"></div><div id="create"></div>
+      <div class="card"><h2>Swiss tournaments</h2><p class="sub">Public tournaments from clubs and individual organizers across Pakistan.</p><div class="tabs" id="ft"></div><div id="tl"><p class="sub">Loading…</p></div></div>`;
+    drawCreate(); loadMine(); loadList();
+  }
+  function drawCreate() {
+    const box = $('#create'); if (!box) return;
+    if (!user) { box.innerHTML = `<div class="card"><h2>Create a tournament</h2><p class="sub">Sign in with Google to create a Swiss tournament — one click. Anyone can <b>view</b> a tournament without signing in.</p><button class="sw-btn" onclick="signIn()">Sign in with Google</button></div>`; return; }
+    while (rows.length < 8) rows.push({ n: '', c: '', r: '' });
+    box.innerHTML =
+      `<div class="card"><h2>1 · Tournament details</h2><p class="sub">Signed in as <b>${esc(who())}</b>. You'll get a public link for players; you manage the tournament by signing in.</p>
+        <div id="err"></div>
+        <div class="g3"><div><label>Tournament name *</label><input id="tn" maxlength="80" placeholder="e.g. LGS Inter-House Chess 2026"></div>
+        <div><label>Date *</label><input id="td" type="date"></div>
+        <div><label>Number of rounds *</label><input id="tr" type="number" min="1" max="15" value="5"></div></div></div>
+      <div class="card"><h2>2 · Organized by</h2><p class="sub">Choose how this tournament appears publicly.</p><div id="org"></div>
+        <label class="chk"><input type="checkbox" id="listed" checked> List this tournament on the public Swiss tournaments page</label></div>
+      <div class="card"><h2>3 · Players</h2><p class="sub">Club/school and online rating are optional. If <b>every</b> player has a rating, Round 1 is seeded by rating; otherwise it is drawn at random.</p>
+        <div class="prow" style="font-size:12px;font-weight:600;color:var(--muted)"><span></span><span>NAME</span><span>CLUB / SCHOOL (optional)</span><span>RATING (optional)</span><span></span></div>
+        <div id="rows"></div>
+        <div class="row" style="margin-top:8px"><button class="sw-btn alt" onclick="addRow()">+ Add player</button><span class="sub" id="cnt" style="margin:0"></span></div>
+        <details><summary>Paste a list instead</summary><textarea id="paste" rows="5" placeholder="One per line:  Name, Club, Rating&#10;Ali Raza, Lahore Chess Club, 1450&#10;Sara Khan, , 1200"></textarea>
+        <button class="sw-btn alt" style="margin-top:8px" onclick="pasteList()">Add pasted players</button></details></div>
+      <div class="row" style="margin-bottom:20px"><button class="sw-btn" id="mk" onclick="create()">Create tournament</button></div>`;
+    drawRows(); drawOrg();
+  }
+  function pickOrg(t) { orgType = (t === 'club' && myClubs.length) ? 'club' : 'individual'; if (orgType === 'club' && !orgClub) orgClub = myClubs[0].id; drawOrg(); }
+  function drawOrg() {
+    const c = $('#org'); if (!c) return;
+    c.innerHTML = `<div class="org"><button type="button" class="opt ${orgType === 'individual' ? 'on' : ''}" onclick="pickOrg('individual')"><b>Individually</b><span>Shown as ${esc(who())}</span></button>
+      <button type="button" class="opt ${orgType === 'club' ? 'on' : ''}" onclick="pickOrg('club')"><b>Through my club</b><span>${myClubs.length ? 'Appears on your club page' : 'You have not added a club yet'}</span></button></div>` +
+      (orgType === 'club' ? `<div class="tabs" style="margin:12px 0 0">${myClubs.map(k => `<button type="button" class="${String(k.id) === String(orgClub) ? 'on' : ''}" onclick="orgClub='${esc(k.id)}';drawOrg()">${esc(k.name)}</button>`).join('')}</div>` : '') +
+      (!myClubs.length ? `<p class="note">Want to run it as a club? <a href="submit.html?mode=club" style="color:var(--green);font-weight:600">Add your club</a> first, then come back here.</p>` : '');
+  }
+  async function loadMine() {
+    const b = $('#mine'); if (!b || !user) return;
+    const { data } = await sb.rpc('swiss_mine'); if (!data || !data.length) { b.innerHTML = ''; return; }
+    b.innerHTML = `<div class="card"><h2>Your tournaments</h2><p class="sub">Tap one to manage it.</p>${data.map(tcard).join('')}</div>`;
+  }
+  async function loadList() { const { data } = await sb.rpc('swiss_list'); LIST = data || []; drawList(); }
+  function drawList() {
+    const ft = $('#ft'), tl = $('#tl'); if (!tl) return;
+    ft.innerHTML = [['all', 'All'], ['club', 'By clubs'], ['ind', 'Individuals']].map(([k, l]) => `<button class="${filt === k ? 'on' : ''}" onclick="filt='${k}';drawList()">${l}</button>`).join('');
+    const L = LIST.filter(e => filt === 'all' || (filt === 'club') === !!e.club_id);
+    tl.innerHTML = L.length ? L.map(tcard).join('') : '<p class="sub">No tournaments here yet.</p>';
+  }
+  function drawRows() {
+    $('#rows').innerHTML = rows.map((r, i) => `<div class="prow"><span class="n">${i + 1}</span>
+      <input value="${esc(r.n)}" oninput="rows[${i}].n=this.value;cnt()" placeholder="Player name" maxlength="50">
+      <input value="${esc(r.c)}" oninput="rows[${i}].c=this.value" placeholder="Club / school" maxlength="50">
+      <input value="${esc(r.r)}" oninput="rows[${i}].r=this.value" type="number" min="100" max="3500" placeholder="e.g. 1500">
+      <button class="x" onclick="rows.splice(${i},1);drawRows()" aria-label="Remove">×</button></div>`).join('');
+    cnt();
+  }
+  function cnt() { const n = rows.filter(r => r.n.trim()).length; $('#cnt').textContent = n + ' player' + (n === 1 ? '' : 's') + (n >= 3 ? ' · suggested rounds: ' + Math.max(3, Math.ceil(Math.log2(n))) : ''); }
+  function addRow() { rows.push({ n: '', c: '', r: '' }); drawRows(); }
+  function pasteList() {
+    $('#paste').value.split('\n').map(l => l.split(',').map(s => s.trim())).filter(a => a[0]).forEach(a => {
+      const row = { n: a[0], c: a[1] || '', r: a[2] && +a[2] ? String(+a[2]) : '' }, e = rows.findIndex(r => !r.n.trim());
+      e >= 0 ? rows[e] = row : rows.push(row);
+    });
+    $('#paste').value = ''; drawRows();
+  }
+  async function create() {
+    if (!user) { drawCreate(); return; }
+    const name = $('#tn').value.trim(), date = $('#td').value, rounds = +$('#tr').value;
+    const list = rows.filter(r => r.n.trim()), names = list.map(r => r.n.trim().toLowerCase());
+    let e = '';
+    if (!name) e = 'Please enter a tournament name.';
+    else if (!date) e = 'Please choose the tournament date.';
+    else if (orgType === 'club' && !orgClub) e = 'Choose which club is organizing, or switch to "Individually".';
+    else if (list.length < 3) e = 'Add at least 3 players.';
+    else if (new Set(names).size !== names.length) e = 'Two players have the same name — please make each name unique (e.g. add an initial).';
+    else if (!(rounds >= 1 && rounds <= list.length - 1)) e = 'Rounds must be between 1 and ' + (list.length - 1) + ' (players − 1).';
+    if (e) { $('#err').innerHTML = `<div class="msg">${esc(e)}</div>`; scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    const data = { name, date, rounds, done: false, rds: [], players: list.map((r, i) => ({ id: 'p' + (i + 1), name: r.n.trim(), club: r.c.trim(), rating: +r.r >= 100 ? +r.r : 0 })) };
+    $('#mk').disabled = true; $('#mk').textContent = 'Creating…';
+    const { data: res, error: er } = await sb.rpc('swiss_create', { p_data: data, p_club_id: orgType === 'club' ? String(orgClub) : null, p_organizer: who(), p_listed: $('#listed').checked });
+    if (er || !res) { $('#mk').disabled = false; $('#mk').textContent = 'Create tournament'; $('#err').innerHTML = `<div class="msg">Could not create the tournament (${esc(er ? er.message : 'no response')}). If you are the site owner, run <b>swiss-setup.sql</b> in Supabase once.</div>`; scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    location.href = 'swiss.html?t=' + res.id;
+  }
+
+  /* ── Tournament view ── */
+  function save() {
+    if (!EDIT()) return; status = 'Saving…'; paintStatus(); clearTimeout(saveT);
+    saveT = setTimeout(async () => {
+      const { data, error: er } = await sb.rpc('swiss_save', { p_id: ID, p_key: KEY, p_data: T });
+      status = er ? 'Save failed — check your connection' : (data ? 'All changes saved ✓' : 'Wrong organizer key — changes NOT saved');
+      paintStatus();
+    }, 350);
+  }
+  function paintStatus() { const s = $('#st'); if (s) s.textContent = status; }
+  function setRes(ri, bi, v) { const m = T.rds[ri].pairs[bi]; m.res = m.res === v ? null : v; save(); render(); }
+  function genRound() {
+    const r = nextRound(T);
+    if (!r) { alert('Could not find valid pairings for the next round.'); return; }
+    T.rds.push(r); save(); location.hash = 'r' + T.rds.length; render();
+  }
+  function delRound() {
+    if (!confirm('Delete Round ' + T.rds.length + ' and all its results?')) return;
+    T.rds.pop(); T.done = false; save(); location.hash = T.rds.length ? 'r' + T.rds.length : 'standings'; render();
+  }
+  const complete = rd => rd.pairs.every(m => m.res);
+  function shareCard() {
+    const row = (l, u, n) => `<div class="share"><b>${l}</b><input readonly value="${esc(u)}" onclick="this.select()"><button class="sw-btn alt" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(u)}');this.textContent='Copied ✓'">Copy</button></div>${n ? `<p class="note" style="margin:0 0 8px">${n}</p>` : ''}`;
+    const org = META.club_id ? `<a href="club.html?id=${esc(META.club_id)}" style="color:var(--green);font-weight:600">♞ ${esc(META.club_name)}</a>` : `<b>${esc(META.organizer || 'an independent organizer')}</b> <span class="badge ind">Individual</span>`;
+    return `<div class="card"><h2>${EDIT() ? 'Share &amp; manage' : 'Share this tournament'}</h2><p class="sub" style="margin-bottom:10px">Organized by ${org}</p>
+      ${row('Public link (players)', pubLink())}
+      ${EDIT() ? row('Co-organizer link', pubLink() + '&k=' + KEY, '🔒 Optional: lets a co-organizer or arbiter enter results without signing in. Keep it private. You can always manage this tournament by signing in.') : ''}
+      <div class="row" style="margin-top:6px"><button class="sw-btn" onclick="doPrint()">⬇ Download / print PDF</button><span class="sub" style="margin:0" id="st">${esc(status)}</span></div></div>`;
+  }
+  function standingsHTML() {
+    const S = standings(T), pl = P(), finished = T.done;
+    const medal = i => finished ? ['🥇', '🥈', '🥉'][i] || '' : '';
+    let h = `<div class="card"><h2>${finished ? 'Final standings' : 'Standings'}</h2><p class="sub">${T.rds.length} of ${T.rounds} rounds ${finished ? 'played' : 'generated'}</p>
+      <div class="wrapx"><table class="tbl"><tr><th class="c">#</th><th>Player</th><th class="c">Rating</th><th class="c">Pts</th><th class="c">Bu-1</th><th class="c">Bu</th><th class="c">Wins</th></tr>` +
+      S.map((s, i) => { const p = pl[s.id]; return `<tr class="${i < 3 && finished ? 'top' : ''}"><td class="c">${medal(i) || i + 1}</td><td><b>${esc(p.name)}</b>${p.club ? `<span class="club">${esc(p.club)}</span>` : ''}</td><td class="c">${p.rating || '—'}</td><td class="c pts">${fmt(s.pts)}</td><td class="c">${fmt(s.cut1)}</td><td class="c">${fmt(s.bu)}</td><td class="c">${s.wins}</td></tr>`; }).join('') +
+      `</table></div><p class="note"><b>Tie-breaks:</b> points → <b>Buchholz Cut-1</b> (Bu-1: total points of a player's opponents, ignoring the lowest one) → full Buchholz (Bu) → wins → rating. When tied players never met or all drew, the one whose opponents scored more ranks higher. A bye counts as 1 point and is not an opponent.</p></div>`;
+    if (EDIT() && !T.rds.length) h += `<div class="card"><h2>Ready to start?</h2><p class="sub">Round 1 will be ${T.players.every(p => p.rating > 0) ? 'seeded by rating (top half vs bottom half)' : 'drawn at random (not every player has a rating)'}.</p><button class="sw-btn" onclick="genRound()">Generate Round 1</button></div>`;
+    return h;
+  }
+  function roundHTML(ri) {
+    const rd = T.rds[ri], pl = P(), last = ri === T.rds.length - 1, ed = EDIT();
+    let h = `<div class="card"><h2>Round ${ri + 1} <span class="badge">${complete(rd) ? 'Completed' : 'In progress'}</span></h2><p class="sub">${fmtDate(T.date)} · ${rd.pairs.filter(m => m.res).length}/${rd.pairs.length} results in</p>
+      <div class="wrapx"><table class="tbl"><tr><th class="c">Board</th><th>White</th><th class="c">Result</th><th>Black</th></tr>` +
+      rd.pairs.map((m, bi) => {
+        const w = pl[m.w], b = pl[m.b], lab = { '1-0': '1 – 0', 'd': '½ – ½', '0-1': '0 – 1' };
+        const cell = ed ? `<span class="res">${['1-0', 'd', '0-1'].map(v => `<button class="${m.res === v ? 'on' : ''}" onclick="setRes(${ri},${bi},'${v}')">${lab[v]}</button>`).join('')}</span>` : (m.res ? `<b>${lab[m.res]}</b>` : '<span style="color:var(--muted)">—</span>');
+        const nm = p => `<b>${esc(p.name)}</b>${p.rating ? ` <span class="club" style="display:inline">(${p.rating})</span>` : ''}${p.club ? `<span class="club">${esc(p.club)}</span>` : ''}`;
+        return `<tr><td class="c">${bi + 1}</td><td><span class="sq w"></span>${nm(w)}</td><td class="c">${cell}</td><td><span class="sq b"></span>${nm(b)}</td></tr>`;
+      }).join('') + (rd.bye ? `<tr><td class="c">—</td><td colspan="3"><b>${esc(pl[rd.bye].name)}</b> — bye (1 point)</td></tr>` : '') + `</table></div>`;
+    if (ed && last) {
+      const more = T.rds.length < T.rounds;
+      h += `<div class="row" style="margin-top:16px">` +
+        (more ? `<button class="sw-btn" ${complete(rd) ? '' : 'disabled'} onclick="genRound()">Generate Round ${ri + 2}</button>` :
+          T.done ? `<span class="badge">Tournament finished</span>` : `<button class="sw-btn" ${complete(rd) ? '' : 'disabled'} onclick="T.done=true;save();location.hash='standings';render()">Finish tournament &amp; show final standings</button>`) +
+        `<button class="sw-btn danger" onclick="delRound()">Delete this round</button></div>` +
+        (complete(rd) ? '' : '<p class="note">Enter every result to unlock the next round.</p>');
+    }
+    return h + '</div>';
+  }
+  function render() {
+    if (!ID) return setup();
+    if (!T) return;
+    hero('Swiss tournament · ' + fmtDate(T.date), esc(T.name), T.players.length + ' players · ' + T.rounds + ' rounds · ' + (META.club_id ? META.club_name : (META.organizer || 'Individual organizer')) + (T.done ? ' · Finished' : ''));
+    let v = view(); const ri = /^r(\d+)$/.test(v) ? +v.slice(1) - 1 : -1;
+    if (ri >= T.rds.length || (ri < 0 && v !== 'standings')) v = 'standings';
+    const tabs = `<div class="tabs"><button class="${v === 'standings' ? 'on' : ''}" onclick="location.hash='standings'">Standings</button>` +
+      T.rds.map((_, i) => `<button class="${v === 'r' + (i + 1) ? 'on' : ''}" onclick="location.hash='r${i + 1}'">Round ${i + 1}</button>`).join('') + `</div>`;
+    $('#app').innerHTML = shareCard() + tabs + (v === 'standings' ? standingsHTML() : roundHTML(+v.slice(1) - 1));
+  }
+  function doPrint() {
+    const S = standings(T), pl = P(), old = document.title; document.title = T.name + ' — results';
+    let h = `<h1>${esc(T.name)}</h1><p>${fmtDate(T.date)} · ${T.players.length} players · ${T.rds.length}/${T.rounds} rounds · Swiss system</p><h2>${T.done ? 'Final standings' : 'Standings'}</h2>
+      <table><tr><th>#</th><th>Player</th><th>Club</th><th>Rating</th><th>Pts</th><th>Bu-1</th><th>Bu</th><th>Wins</th></tr>` +
+      S.map((s, i) => { const p = pl[s.id]; return `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(p.club)}</td><td>${p.rating || ''}</td><td><b>${fmt(s.pts)}</b></td><td>${fmt(s.cut1)}</td><td>${fmt(s.bu)}</td><td>${s.wins}</td></tr>`; }).join('') + '</table>';
+    T.rds.forEach((rd, i) => {
+      h += `<h2>Round ${i + 1}</h2><table><tr><th>Board</th><th>White</th><th>Result</th><th>Black</th></tr>` +
+        rd.pairs.map((m, b) => `<tr><td>${b + 1}</td><td>${esc(pl[m.w].name)}</td><td>${{ '1-0': '1 – 0', d: '½ – ½', '0-1': '0 – 1' }[m.res] || ''}</td><td>${esc(pl[m.b].name)}</td></tr>`).join('') +
+        (rd.bye ? `<tr><td>—</td><td colspan="3">${esc(pl[rd.bye].name)} — bye</td></tr>` : '') + '</table>';
+    });
+    $('#printDoc').innerHTML = h + `<p class="foot">Tie-break: Buchholz Cut-1 (Bu-1), then Buchholz (Bu). Generated with ChessHub Pakistan · ${esc(pubLink())}</p>`;
+    window.print(); document.title = old;
+  }
+  async function load(first) {
+    const { data: res, error: er } = await sb.rpc('swiss_get', { p_id: ID });
+    if (er || !res) { if (first) { hero('Swiss pairing', 'Tournament <em>not found</em>', 'Check the link, or create a new tournament.'); $('#app').innerHTML = `<div class="card"><p>${er ? esc(er.message) : 'This tournament does not exist.'}</p><p style="margin-top:12px"><a class="sw-btn" href="swiss.html">Go to Swiss tournaments</a></p></div>`; } return; }
+    const newKey = res.mine && res.key && KEY !== res.key; if (res.mine && res.key) KEY = res.key;   // organizer signed in → full access
+    META = { club_id: res.club_id, club_name: res.club_name, organizer: res.organizer };
+    if (!newKey && JSON.stringify(res.data) === JSON.stringify(T)) return;
+    T = res.data; render();
+  }
+  window.addEventListener('hashchange', render);
+  (async () => {
+    const { data: { session } } = await sb.auth.getSession(); user = session && session.user || null; await loadClubs();
+    sb.auth.onAuthStateChange(async (_e, s) => {
+      const u = s && s.user || null; if ((u && u.id) === (user && user.id)) return;
+      user = u; await loadClubs(); if (ID) load(false); else { drawCreate(); loadMine(); }
+    });
+    if (ID) { load(true); setInterval(() => { if (!EDIT() && document.visibilityState === 'visible') load(false); }, 15000); } else setup();
+  })();
+  </script>
+</body>
+</html>
